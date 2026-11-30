@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LSTM vs sLSTM Final Report</title>
+<style>
+@page { size: letter; margin: 0.8in 0.85in; }
+body { font: 10.6pt/1.45 "Times New Roman", Times, serif; color: #111; margin: 0; }
+h1 { font: 700 17pt/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; margin: 0 0 6px; }
+.author { text-align: center; font-size: 11pt; margin-bottom: 2px; }
+.links { text-align: center; font: 9.5pt "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 6px 0 12px; }
+.links a { color: #1a4f9c; }
+h2 { font: 700 12.5pt "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 16px 0 5px; }
+h3 { font: 700 10.8pt "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 11px 0 3px; }
+p { margin: 0 0 7px; text-align: justify; }
+.abstract { margin: 0 0.35in 10px; font-size: 10pt; }
+.abstract b { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+table { border-collapse: collapse; margin: 6px auto 4px; font-size: 9.6pt; page-break-inside: avoid; }
+h2, h3 { page-break-after: avoid; }
+.refs { page-break-before: auto; }
+th, td { padding: 2.5px 8px; border-bottom: 1px solid #ccc; text-align: right; }
+th { border-top: 1.5px solid #111; border-bottom: 1px solid #111; font-weight: 600; }
+tr:last-child td { border-bottom: 1.5px solid #111; }
+th:first-child, td:first-child { text-align: left; }
+.cap { font-size: 9.2pt; text-align: center; margin: 2px 0 12px; color: #222; }
+figure { margin: 8px 0 4px; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; }
+.twofig { display: flex; gap: 12px; justify-content: center; page-break-inside: avoid; }
+.twofig figure { flex: 1; margin: 6px 0 2px; }
+.eq { text-align: center; margin: 6px 0 8px; font-style: italic; }
+ul { margin: 0 0 7px; padding-left: 20px; } li { margin-bottom: 3px; }
+code { font: 9pt Menlo, Consolas, monospace; }
+a { color: #1a4f9c; text-decoration: none; }
+.refs p { text-indent: -18px; padding-left: 18px; text-align: left; font-size: 9.8pt; margin-bottom: 4px; }
+.box { border: 1px solid #999; padding: 7px 10px; margin: 8px 0 10px; font-size: 10pt; page-break-inside: avoid; }
+.tight td, .tight th { padding: 2px 6px; }
+.small { font-size: 9pt; color: #333; }
+</style></head><body>
+
+<h1>Does a 2025 Upgrade to the LSTM Cell Help?<br>LSTM vs. sLSTM (xLSTM / TiRex) for Predicting Intraday S&amp;P 500 Moves</h1>
+<div class="author"><b>Parjinder Singh</b></div>
+<div class="author" style="font-size:10pt">CSCI 267 Deep Learning, Fall 2026 &middot; Graduate Project Final Report</div>
+<div class="links"><b>GitHub repository:</b> <a href="https://github.com/parjinder26/csci267-lstm-vs-xlstm">github.com/parjinder26/csci267-lstm-vs-xlstm</a> &nbsp;&middot;&nbsp;
+<b>Colab notebook:</b> <a href="https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb">Open in Colab</a></div>
+
+<div class="abstract"><p><b>Abstract.</b> The LSTM (Hochreiter &amp; Schmidhuber, 1997) remains a standard model for financial time series. TiRex (Auer et al., NeurIPS 2025) argues that recurrent networks keep a "state-tracking" ability that Transformers lack, and builds a state-of-the-art forecaster on the sLSTM cell from xLSTM, which adds exponential gating and a normalizer state to the LSTM. I ask whether this cell-level change helps on a small, noisy task: every 5 minutes, predicting whether the S&amp;P 500 moves +10 points, &minus;10 points, or neither within 30 minutes. I implemented the sLSTM from its equations and compared it with a same-size LSTM, a Transformer and simple baselines on one year of 5-minute bars, using walk-forward evaluation over 120 unseen test days and 5 seeds. The sLSTM had the lowest test log loss (0.883 vs 0.884 for the LSTM), but the gain is small and not statistically reliable (lower on 3 of 5 seeds, paired <i>t</i> = &minus;1.53). It overfit more slowly and its trading results varied less across seeds. All learned models beat the base rate (1.052), yet none produced a reliable profit after trading costs. A replication on free futures data showed the same ordering (0.999 vs 1.023). The evidence weakly favors the hypothesis and shows that architecture matters little when the signal is this small.</p></div>
+
+<h2>1. Introduction and Research Question</h2>
+<p>Short-horizon market prediction is a hard test for sequence models: the data are noisy, non-stationary, and any real signal is small compared with trading costs. My project started with a broad question (do LSTM and Transformer models beat simple baselines after costs?) and narrowed to a cell-level question that connects a foundational paper with a recent one.</p>
+<div class="box"><b>Research question.</b> With the same data, walk-forward splits, seeds, hidden size and training budget, does replacing the LSTM cell with the sLSTM cell used by TiRex lower the test log loss for predicting the next 10-point S&amp;P 500 move?<br>
+<b>Hypothesis (fixed before the run).</b> The sLSTM achieves lower test log loss than the LSTM. Secondary outcomes: hit rate and net points of a simple alert rule after costs, seed-to-seed variability, and training speed.</div>
+<p><b>Task.</b> At the close of each 5-minute bar from 9:30 to 16:00 New York time, the model outputs probabilities for three classes: the price reaches <i>+10 points first</i>, <i>&minus;10 points first</i>, or <i>neither</i> within the next 6 bars (30 minutes), entering at the next bar's open. Ten points is about 0.14% of the index level during the test period. The main metric is test <b>log loss</b> (cross-entropy of the predicted probabilities; lower is better), which rewards well-calibrated probabilities rather than a single right-or-wrong call.</p>
+
+<h2>2. The Two Papers</h2>
+<h3>2.1 Foundational: Long Short-Term Memory (Hochreiter &amp; Schmidhuber, 1997)</h3>
+<p><b>Contribution.</b> Plain recurrent networks could not learn dependencies across long time gaps because back-propagated error signals vanish or explode. The LSTM fixes this with a memory cell whose self-connection carries error forward unchanged (the "constant error carousel"), plus multiplicative gates that decide when to write to and read from the cell. The forget gate, now standard and used in my baseline through PyTorch's <code>nn.LSTM</code>, was added later by Gers et al. (2000). The update is <span style="white-space:nowrap"><i>c<sub>t</sub> = f<sub>t</sub> c<sub>t&minus;1</sub> + i<sub>t</sub> z<sub>t</sub>, h<sub>t</sub> = o<sub>t</sub> tanh(c<sub>t</sub>)</i></span> with sigmoid gates <i>i, f, o</i>.</p>
+<p><b>Limitations relevant here.</b> Beck et al. (2024) name three limitations of the LSTM: (1) it cannot strongly <i>revise storage decisions</i>, because a sigmoid input gate is bounded in (0, 1), so a new and more important value cannot outweigh what is already stored; (2) its scalar cell has limited storage capacity; and (3) its recurrence cannot be parallelized over time. Limitation (1) is the one my modification targets.</p>
+<h3>2.2 Recent: TiRex (Auer et al., NeurIPS 2025)</h3>
+<p><b>Contribution.</b> TiRex is a pre-trained, zero-shot time-series forecaster built on xLSTM. The authors observe that Transformers "often fall short of expectations in time series forecasting" and argue that, unlike Transformers, state-space models or parallelizable RNNs, an LSTM-type recurrence "retains state tracking, a critical property for long-horizon forecasting". TiRex uses the xLSTM block design but chooses the <b>sLSTM</b> as its sequence-mixing cell, because "only sLSTM allows for state-tracking". It also introduces Contiguous Patch Masking (CPM), which masks consecutive input patches during pre-training, and it reports state-of-the-art zero-shot results on the GiftEval and Chronos-ZS benchmarks.</p>
+<p><b>Limitations relevant here.</b> TiRex is evaluated on forecasting benchmarks after large-scale pre-training. It does not test whether the sLSTM cell by itself helps a small model trained from scratch on a noisy financial classification task. Its recurrent cell also cannot be parallelized over time, which makes training slower than attention or the cuDNN-style fused LSTM.</p>
+<h3>2.3 The specific technical connection</h3>
+<p>Both papers are about the same component: a gated recurrent memory cell. The sLSTM (defined by Beck et al., 2024, and used by TiRex) keeps the LSTM's cell and gates but changes the gating mathematics to address limitation (1) above. It uses an <b>exponential</b> input gate and adds a <b>normalizer state</b> <i>n<sub>t</sub></i>:</p>
+<div class="eq">c<sub>t</sub> = f<sub>t</sub> c<sub>t&minus;1</sub> + i<sub>t</sub> z<sub>t</sub>, &nbsp; n<sub>t</sub> = f<sub>t</sub> n<sub>t&minus;1</sub> + i<sub>t</sub>, &nbsp; h<sub>t</sub> = o<sub>t</sub> &middot; c<sub>t</sub> / n<sub>t</sub>, &nbsp; i<sub>t</sub> = exp(&#297;<sub>t</sub>), &nbsp; f<sub>t</sub> = &sigma;(f&#771;<sub>t</sub>), &nbsp; z<sub>t</sub> = tanh(z&#771;<sub>t</sub>)</div>
+<p>Because <i>i<sub>t</sub></i> is unbounded, a new input can dominate older memory, and dividing by <i>n<sub>t</sub></i> keeps <i>h<sub>t</sub></i> on a fixed scale. TiRex's claim is that this recurrent, state-tracking cell is better suited to time series than attention. My experiment tests the cell swap directly against the 1997-style LSTM, and includes a Transformer to check the attention part of the claim.</p>
+
+<h2>3. Implementation</h2>
+<h3>3.1 Data and features</h3>
+<p><b>Main data:</b> one year of S&amp;P 500 index 1-minute prices (2025-11-10 to 2026-11-09) from the Skylit Atlas API, resampled into 5-minute regular-session bars: 17,927 decision rows on 250 trading days. The class balance is 46% neither, 26% up-first, 29% down-first. The license allows private research but not redistribution, so the raw data are not in the repository. All result files are. <b>Replication data:</b> free Yahoo Finance E-mini S&amp;P 500 futures (<code>ES=F</code>) 5-minute bars, about the most recent 65 sessions, which anyone can download. The Colab notebook uses this.</p>
+<p><b>Features (37 per bar)</b> use only information available at the bar's close: recent returns, rolling volatility, trend and moving-average distances, candle shape, distances to the day's open, VWAP, intraday high/low, opening range and previous day's levels, and time of day. Each sequence model sees the last 12 bars (one hour). Features are standardized with statistics from the training rows only. A unit test confirms that changing future prices never changes past features.</p>
+<h3>3.2 Models</h3>
+<ul>
+<li><b>Baseline: LSTM.</b> One PyTorch <code>nn.LSTM</code> layer with 32 hidden units, dropout 0.2, and a linear head on the last hidden state (9,187 parameters).</li>
+<li><b>Modification: sLSTM.</b> Written for this project from the equations above. It has one cell with 32 units, input weights <i>W</i> and a full recurrent matrix <i>R</i> (memory mixing) producing the four pre-activations, and the same head (9,059 parameters, 1.4% fewer than the LSTM). The exponential gate is computed in log space with the stabilizer <i>m<sub>t</sub></i> = max(log <i>f<sub>t</sub></i> + <i>m<sub>t&minus;1</sub></i>, &#297;<sub>t</sub>), which rescales <i>i</i> and <i>f</i> by exp(&minus;<i>m<sub>t</sub></i>) and leaves <i>h<sub>t</sub></i> unchanged. Writing and testing it uncovered a bug: at the first step the unused forget term overflowed to infinity and produced NaN (&infin; &times; 0), so the forget term is skipped when there is no stored memory.</li>
+<li><b>Comparisons:</b> a Transformer encoder (2 layers, 4 heads, width 32, learned positional embeddings; 18,851 parameters), multinomial logistic regression, histogram gradient-boosted trees, a <i>base rate</i> model that always predicts the training class frequencies, and random probabilities.</li>
+</ul>
+<h3>3.3 What was reproduced, simplified or omitted</h3>
+<table class="tight">
+<tr><th>Component</th><th style="text-align:left">Treatment in this project and why</th></tr>
+<tr><td>LSTM cell (1997, with forget gate)</td><td style="text-align:left">Reproduced via PyTorch <code>nn.LSTM</code></td></tr>
+<tr><td>sLSTM cell, exponential gating, normalizer, stabilizer</td><td style="text-align:left">Reproduced from Beck et al.'s equations, implemented by me</td></tr>
+<tr><td>Multi-head block-diagonal <i>R</i>, group norm, up-projection block</td><td style="text-align:left">Omitted: keeps the comparison a pure cell swap at equal size</td></tr>
+<tr><td>TiRex patching, CPM, quantile output</td><td style="text-align:left">Omitted: they are pre-training and forecasting tools, while this is a 3-class task on 12 bars</td></tr>
+<tr><td>Large-scale pre-training (zero-shot use)</td><td style="text-align:left">Omitted: compute; models are trained from scratch on a laptop CPU</td></tr>
+<tr><td>Forecast target</td><td style="text-align:left">Adapted: first-touch &plusmn;10-point classification instead of point/quantile forecasts</td></tr>
+</table>
+<p class="cap">Table 1. Scope relative to the two papers.</p>
+<p><b>Reused components:</b> PyTorch (LSTM, Transformer layers, AdamW), scikit-learn (logistic regression, gradient boosting, scaler), pandas/NumPy, yfinance, and the sLSTM equations from Beck et al. No pretrained weights and no code from the xLSTM or TiRex repositories were used. <b>My contributions:</b> the sLSTM implementation and its tests, labeling, features, walk-forward evaluation, threshold selection, the trading-rule backtest, data cleaning (Yahoo bad prints and contract rolls), and all experiments (134 unit tests).</p>
+
+<h2>4. Experimental Setup</h2>
+<p><b>Splits.</b> Walk-forward by trading day with an expanding training window: 100 training days, then 20 validation days, then 20 test days, rolled forward 20 days at a time. That gives 6 folds and 120 test days (2026-05-06 to 2026-10-26). Training rows range from 7,117 (fold 1) to 14,317 (fold 6). Test days are never used to choose anything.</p>
+<p><b>Training.</b> All neural models use identical settings: AdamW (learning rate 10<sup>&minus;3</sup>, weight decay 10<sup>&minus;3</sup>), batch 64, up to 40 epochs, cross-entropy loss, gradient clipping at 1.0, and early stopping on validation loss with patience 6 (the best checkpoint is kept). Seeds 0&ndash;4 are used for every neural model and for the random baseline. The configuration (<code>configs/move_slstm_year.yaml</code>) was frozen before any sLSTM result. It is identical to an earlier LSTM/Transformer run except for the added model, and no setting was tuned for the sLSTM.</p>
+<p><b>Metrics.</b> (1) Test log loss, averaged over folds: the primary metric. (2) A trading-rule evaluation: the model raises an alert when P(up) or P(down) passes a threshold chosen on <i>validation</i> days from {0.35, &hellip;, 0.60}. One trade is open at a time, with at most 3 per day, an exit at &plusmn;10 points or after 30 minutes, and a cost of 0.75 points per round trip. I report hit rate and net points. (3) Seed-to-seed standard deviation, and a paired <i>t</i>-test across seeds for sLSTM vs LSTM. (4) Seconds per training epoch.</p>
+<p><b>Hardware and compute.</b> Apple M1 laptop (8 CPU cores, 8 GB RAM), CPU only. The full main experiment (8 models, 6 folds, up to 5 seeds) took 524 s. Software: Python 3.13.1, PyTorch 2.14.1, scikit-learn 1.9.1.</p>
+
+<h2>5. Results</h2>
+<table>
+<tr><th>Model</th><th>Seeds</th><th>Test log loss &darr;</th><th>Hit rate</th><th>Alerts/day</th><th>Net points (&plusmn; SD)</th></tr>
+<tr><td>Base rate</td><td>1</td><td>1.052</td><td>&ndash;</td><td>0</td><td>0</td></tr>
+<tr><td>Random</td><td>5</td><td>1.505</td><td>38%</td><td>3.0</td><td>&minus;290 &plusmn; 223</td></tr>
+<tr><td>Logistic regression</td><td>1</td><td>0.891</td><td>52%</td><td>1.5</td><td>+103</td></tr>
+<tr><td>Gradient-boosted trees</td><td>5</td><td>0.895</td><td>40%</td><td>2.6</td><td>&minus;351</td></tr>
+<tr><td><b>LSTM (baseline)</b></td><td>5</td><td>0.8843</td><td>46%</td><td>1.6</td><td>&minus;86 &plusmn; 91</td></tr>
+<tr><td><b>sLSTM (modification)</b></td><td>5</td><td><b>0.8829</b></td><td>45%</td><td>1.3</td><td>&minus;83 &plusmn; 40</td></tr>
+<tr><td>Transformer</td><td>5</td><td>0.894</td><td>46%</td><td>1.5</td><td>&minus;14 &plusmn; 88</td></tr>
+</table>
+<p class="cap">Table 2. Main experiment: one year, 6 walk-forward folds, 120 test days; means over seeds. Net points are after costs, summed over all test days. Logistic regression and gradient boosting are deterministic here, so they have no seed spread.</p>
+
+<p><b>Primary comparison.</b> The sLSTM had the lowest mean test log loss, 0.0014 below the LSTM. Paired by seed (Figure 1), the sLSTM was lower on seeds 0, 2 and 3 and very slightly higher on seeds 1 and 4 (differences &minus;0.0023, +0.0002, &minus;0.0005, &minus;0.0045, +0.0001). The paired <i>t</i>-statistic is &minus;1.53 with 4 degrees of freedom (two-sided <i>p</i> &asymp; 0.2), so the improvement is <b>not statistically reliable</b>. Its seed spread was also narrower (range 0.8812&ndash;0.8849 vs 0.8824&ndash;0.8872). Every LSTM and sLSTM seed beat every Transformer seed (mean 0.894), and every one also beat logistic regression (0.891). That ordering agrees with TiRex's argument that recurrent state tracking suits time series better than attention, though here the margin is tiny.</p>
+
+<div class="twofig">
+<figure><img src="figs/seeds.png" alt="Per-seed test log loss: LSTM between 0.8824 and 0.8872, sLSTM between 0.8812 and 0.8849, Transformer between 0.8884 and 0.8969; logistic regression at 0.891."><div class="cap">Figure 1. Test log loss per seed; lines pair the same seed. The sLSTM mean is lowest, but the seeds overlap.</div></figure>
+<figure><img src="figs/points.png" alt="Net points after costs: logistic +103, Transformer -14 plus or minus 88, sLSTM -83 plus or minus 40, LSTM -86 plus or minus 91, boosted trees -351, random -290 plus or minus 223."><div class="cap">Figure 2. Net points after costs over 120 test days (mean &plusmn; 1 SD over seeds).</div></figure>
+</div>
+
+<p><b>Trading outcome.</b> Better probabilities did not turn into a reliable profit (Figure 2). Every learned model lost much less than random alerts (&minus;290 &plusmn; 223 points), which mostly pay the cost on every trade. The LSTM and sLSTM lost almost the same amount (&minus;86 vs &minus;83), but the sLSTM's result varied less than half as much across seeds (SD 40 vs 91). It also traded less (1.3 vs 1.6 alerts per day). Logistic regression was the only clearly positive model (+103 points, about 0.56 points per trade), but it is a single deterministic run with no seed spread, chosen from the same family of rules as the losing models, so I treat it as unconfirmed.</p>
+
+<figure><img src="figs/curves.png" alt="Learning curves for folds 1 and 6: training loss falls steadily for all models while validation loss is lowest at epoch 1 or 2 and then rises, fastest for the LSTM." style="max-width:92%"><div class="cap">Figure 3. Learning curves on the first and last folds (seed 0, training continued past early stopping to show the trend). Validation loss is lowest after 1&ndash;2 epochs, and the sLSTM overfits more slowly than the LSTM.</div></figure>
+
+<p><b>Learning curves.</b> Figure 3 shows the most important diagnostic. Training loss falls steadily, but validation loss is lowest at the first or second epoch for all three neural models, then rises. Early stopping therefore keeps nearly untrained networks, which is why the architectures end up so close to each other and to logistic regression. Within this pattern, the sLSTM's validation loss rises more slowly than the LSTM's on both folds (fold 6 after 11 epochs: 0.907 vs 0.946). Its normalized, bounded output appears to make it less prone to memorizing noise. That would explain its narrower seed spread, but it is a two-fold, one-seed observation.</p>
+
+<table>
+<tr><th>Model</th><th>Parameters</th><th>Seconds / epoch (fold 1)</th><th>Seconds / epoch (fold 6)</th><th>Best validation epoch</th></tr>
+<tr><td>LSTM</td><td>9,187</td><td>0.18</td><td>0.35</td><td>1, 1</td></tr>
+<tr><td>sLSTM</td><td>9,059</td><td>0.34</td><td>0.67</td><td>1, 1</td></tr>
+<tr><td>Transformer</td><td>18,851</td><td>0.73</td><td>1.47</td><td>1, 2</td></tr>
+</table>
+<p class="cap">Table 3. Size and training cost (seed 0). The sLSTM is about 1.9&times; slower than the LSTM because its recurrence runs as a Python loop, while <code>nn.LSTM</code> uses a fused kernel.</p>
+
+<p><b>Replication on free data.</b> The Colab configuration repeats the experiment on Yahoo E-mini futures bars: 8 folds of 20/5/5 days, 40 test days from 2026-10-05 to 2026-11-30 (including days after the main data ends), and 3 seeds. The ordering of the recurrent models held, with the sLSTM again lowest (Table 4) and by a larger margin. Profit again did not separate from noise.</p>
+<table>
+<tr><th>Model</th><th>Test log loss &darr;</th><th>Hit rate</th><th>Net points (&plusmn; SD)</th></tr>
+<tr><td>Base rate</td><td>1.174</td><td>&ndash;</td><td>0</td></tr>
+<tr><td>Logistic regression</td><td>1.054</td><td>46%</td><td>&minus;27</td></tr>
+<tr><td>LSTM</td><td>1.023</td><td>49%</td><td>+33 &plusmn; 94</td></tr>
+<tr><td><b>sLSTM</b></td><td><b>0.999</b></td><td>48%</td><td>&minus;17 &plusmn; 71</td></tr>
+<tr><td>Transformer</td><td>1.015</td><td>52%</td><td>+55 &plusmn; 52</td></tr>
+</table>
+<p class="cap">Table 4. Replication on Yahoo ES futures (40 test days, 3 seeds). Small sample; the data source, contract and dates differ from the main run.</p>
+
+<h2>6. Analysis of Failures and Limitations</h2>
+<ul>
+<li><b>Where the modification does not help.</b> On 2 of 5 seeds the sLSTM was marginally worse, and the sLSTM did not improve the hit rate (45% vs 46%) or the net points in any meaningful way. Its benefit, if real, is calibration and stability, not trading profit.</li>
+<li><b>Too little signal for architecture to matter.</b> The best validation loss after 1&ndash;2 epochs shows that the learnable structure is small compared with the noise. TiRex's advantages come from long contexts (2,048 steps) and massive pre-training. With a 12-bar window and about 7&ndash;14 thousand training rows, there is little long-range state for the sLSTM to track.</li>
+<li><b>Seed variance is as large as the effects.</b> With 5 seeds the paired test cannot detect a difference of 0.001&ndash;0.002 in log loss. Per-row predictions were not saved, so a stronger row-level bootstrap was not possible within the deadline.</li>
+<li><b>One year, one market, one regime.</b> All test days fall in May&ndash;October 2026. Results may not hold in other volatility regimes. Earlier work on this project with daily SPY data (2005&ndash;2026) found that every model simply learned "the market usually rises" (54% of days) and behaved like buy-and-hold, which motivated the intraday target.</li>
+<li><b>Cost and execution assumptions.</b> The 0.75-point round-trip cost and next-bar-open entry are assumptions. A bar that touches both +10 and &minus;10 is labeled "neither" and scored as a loss, because the order within a 5-minute bar is unknown.</li>
+<li><b>Prior exposure.</b> The LSTM, Transformer and baselines had been run on this year of data before the sLSTM was added. Their settings were frozen earlier and not changed, but I knew their rough results when I chose this comparison.</li>
+<li><b>Engineering tradeoff.</b> The sLSTM was about 1.9&times; slower to train in my implementation. A fused kernel, as in the official xLSTM code, would remove most of that gap.</li>
+</ul>
+
+<h2>7. Conclusions</h2>
+<p>Swapping the LSTM cell for TiRex's sLSTM cell gave the lowest test log loss in both the main experiment (0.883 vs 0.884) and the free-data replication (0.999 vs 1.023). It also made the model overfit more slowly and its trading results more consistent across seeds. However, the main improvement is small and not statistically reliable, so the hypothesis is only <b>weakly supported</b>. Consistent with TiRex's argument, both recurrent models beat the Transformer. Consistent with the long history of market-prediction research, no model produced a profit that was reliably above zero after costs. The most useful lesson is that a well-designed architectural change cannot create signal that the data do not contain: here every network stopped learning useful structure after one or two epochs.</p>
+<p><b>Next steps.</b> Save per-row test probabilities and run a paired bootstrap over test days. Use more seeds. Lengthen the input window (for example, a full session) so state tracking has more to work with. Try the full xLSTM block with multi-head memory. Fine-tune a pretrained TiRex as a feature extractor. Repeat the comparison on several years of minute data from different market regimes.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>Auer, A., Podest, P., Klotz, D., B&ouml;ck, S., Klambauer, G., &amp; Hochreiter, S. (2025). TiRex: Zero-shot forecasting across long and short horizons with enhanced in-context learning. <i>Advances in Neural Information Processing Systems 38 (NeurIPS 2025)</i>. <a href="https://arxiv.org/abs/2505.23719">arxiv.org/abs/2505.23719</a></p>
+<p>Beck, M., P&ouml;ppel, K., Spanring, M., Auer, A., Prudnikova, O., Kopp, M., Klambauer, G., Brandstetter, J., &amp; Hochreiter, S. (2024). xLSTM: Extended long short-term memory. <i>Advances in Neural Information Processing Systems 37 (NeurIPS 2024)</i>. <a href="https://arxiv.org/abs/2405.04517">arxiv.org/abs/2405.04517</a></p>
+<p>Fischer, T., &amp; Krauss, C. (2018). Deep learning with long short-term memory networks for financial market predictions. <i>European Journal of Operational Research</i>, 270(2), 654&ndash;669. <a href="https://doi.org/10.1016/j.ejor.2017.11.054">doi.org/10.1016/j.ejor.2017.11.054</a></p>
+<p>Gers, F. A., Schmidhuber, J., &amp; Cummins, F. (2000). Learning to forget: Continual prediction with LSTM. <i>Neural Computation</i>, 12(10), 2451&ndash;2471.</p>
+<p>Hochreiter, S., &amp; Schmidhuber, J. (1997). Long short-term memory. <i>Neural Computation</i>, 9(8), 1735&ndash;1780. <a href="https://doi.org/10.1162/neco.1997.9.8.1735">doi.org/10.1162/neco.1997.9.8.1735</a></p>
+<p>Vaswani, A., et al. (2017). Attention is all you need. <i>Advances in Neural Information Processing Systems 30</i>.</p>
+<p>Data: Skylit (<a href="https://skylit.ai">skylit.ai</a>), S&amp;P 500 index prices via the Atlas API; Yahoo Finance via the yfinance library.</p>
+</div>
+
+<h2>Project Links</h2>
+<div class="box" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9.8pt">
+<b>GitHub repository (code, configs, tests, saved results, README):</b><br><a href="https://github.com/parjinder26/csci267-lstm-vs-xlstm">https://github.com/parjinder26/csci267-lstm-vs-xlstm</a><br><br>
+<b>Colab notebook (setup, sLSTM code and tests, free-data experiment, saved main results):</b><br><a href="https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb">https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb</a><br><br>
+<b>Main results command:</b> <code>python -m tradebot.move_model --config configs/move_slstm_year.yaml</code> (outputs saved in <code>results/move_slstm_year/</code>)
+</div>
+<p class="small">Backtest-only research. No trades were placed, and nothing in this report is trading advice.</p>
+</body></html>
