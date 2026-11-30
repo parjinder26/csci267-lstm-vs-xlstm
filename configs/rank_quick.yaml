@@ -1,0 +1,45 @@
+# Offline smoke test on random-walk data. There is no edge here, so IC should be near zero.
+run_name: rank_quick
+
+data:
+  source: synthetic
+  benchmark: SPY
+  start: "2010-01-01"
+  tickers: [S00, S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19]
+  end: "2016-01-01"
+  cache_dir: data/raw
+
+features:
+  groups: [returns, volatility, trend, volume, candles]
+
+window: 30
+walk_forward:            # train on all earlier years, validate on val_years, test the next refit_years
+  first_test_year: 2014
+  refit_years: 2
+  val_years: 2
+
+models: [random, momentum_20d, reversal_5d, ridge, gbm, lstm, transformer]
+seeds: [0]
+
+training:
+  epochs: 3
+  days_per_epoch: 80
+  batch_days: 8
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 4            # early stopping on validation daily IC
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  d_model: 32
+  heads: 4
+  transformer_layers: 2
+  gbm_trees: 20
+
+portfolio:
+  k: 5                  # hold 10 equal-weighted stocks, long only
+  buffer: 3             # keep a holding until it falls out of the top 20
+
+cost_bps: 5              # per dollar traded, buys and sells both pay
+cost_sensitivity_bps: [0, 2, 5, 10, 20]
+ablations: []

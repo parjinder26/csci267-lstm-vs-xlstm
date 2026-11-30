@@ -1,0 +1,56 @@
+# Main day-trading experiment. Prices: ES=F from Yahoo (free). Sizing and P&L: Micro E-mini S&P (MES).
+# Settings were fixed before seeing test results. Do not tune them on these results.
+run_name: es_60m
+
+data:
+  symbol: "ES=F"
+  interval: 60m
+  minutes: 60
+  cache_dir: data/raw
+  end: "2026-11-06"      # freezes the data for this run
+
+contract:                # costs are ASSUMPTIONS: check them against your real commissions and fills
+  name: MES
+  point_value: 5.0
+  tick_size: 0.25
+  contracts: 2
+  slippage_ticks_per_side: 1
+  commission_per_side: 0.50
+
+features:
+  groups: [returns, volatility, trend, volume, candles, time]
+
+window: 24               # bars of history fed to the sequence models
+
+walk_forward:
+  min_train_days: 270
+  val_days: 90
+  test_days: 90
+
+models: [flat, long_intraday, random, momentum, reversal, ridge, gbm, lstm, transformer]
+seeds: [0, 1, 2, 3, 4]
+
+training:
+  epochs: 30
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.001
+  patience: 5
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  d_model: 32
+  heads: 4
+  transformer_layers: 2
+  gbm_trees: 150
+
+threshold_quantiles: [0.0, 0.5, 0.8, 0.9]  # chosen per fold on validation data only
+
+prop_sim:                # Topstep 50K Combine, read 2026-11-05; recheck before relying on it
+  target: 3000
+  max_loss: 2000
+  daily_loss: 1000
+  consistency: 0.55
+
+slippage_sensitivity_ticks: [0, 1, 2, 4]
+ablations: [candles]

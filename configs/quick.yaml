@@ -1,0 +1,45 @@
+# Fast smoke run on synthetic data (no network). ~1 minute.
+run_name: quick_synthetic
+
+data:
+  source: synthetic
+  ticker: SYN
+  start: "2010-01-01"
+  end: "2016-01-01"
+  cache_dir: data/raw
+
+features:
+  groups: [returns, volatility, trend, volume]
+
+split:
+  train: 0.6
+  val: 0.2
+
+window: 20
+
+models: [buy_and_hold, no_trade, logistic, lstm, transformer]
+seeds: [0, 1]
+
+training:
+  epochs: 5
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 3
+  hidden: 16
+  layers: 1
+  dropout: 0.1
+  d_model: 16
+  heads: 2
+  transformer_layers: 1
+
+strategy:
+  threshold: 0.5
+
+backtest:
+  initial_cash: 10000
+  cost_bps: 1.0
+  slippage_bps: 1.0
+
+ablations: [volume]
+cost_sensitivity_bps: [0, 10]

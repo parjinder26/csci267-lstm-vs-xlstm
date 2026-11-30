@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CSCI 267 Project Flyer v2</title>
+<style>
+@page { size: letter; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 8.5in; height: 11in; background: #0f1d33; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1c2430; padding: 0.34in 0.34in 0.3in; display: flex; flex-direction: column; gap: 13px; }
+.top { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 6px; align-items: stretch; }
+.vs { color: #fff; font-weight: 900; font-size: 30pt; display: flex; align-items: center; justify-content: center; letter-spacing: -1px; }
+.side { border-radius: 8px; padding: 10px 12px 7px; display: flex; flex-direction: column; }
+.lstm { background: linear-gradient(160deg, #e6eefa, #cfdcf0); }
+.trans { background: linear-gradient(160deg, #fbf1df, #f1dcb6); }
+.side h1 { margin: 0; font-size: 21pt; line-height: 1.05; color: #0f1d33; }
+.side .sub { font-size: 10pt; margin: 3px 0 4px; line-height: 1.25; }
+.side svg { display: block; margin: 2px auto 2px; }
+.cite { font-size: 7.6pt; color: #3a4554; margin-top: auto; }
+.cite a { color: #1f5ea8; text-decoration: none; }
+.qbar { background: #ffd479; color: #0f1d33; border-radius: 8px; padding: 10px 14px; font-size: 11.2pt; line-height: 1.3; }
+.qbar b { font-weight: 800; }
+.row { display: grid; gap: 9px; }
+.r2 { grid-template-columns: 1.05fr 1fr; }
+.r3 { grid-template-columns: 1.45fr 1fr; }
+.card { background: #f4f6fa; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.card .hd { color: #fff; font-weight: 800; font-size: 9.6pt; letter-spacing: .06em; padding: 5px 11px; text-transform: uppercase; }
+.card .bd { padding: 9px 12px 10px; font-size: 9.6pt; line-height: 1.3; flex: 1; }
+.h-blue { background: #2c4f86; } .h-green { background: #2e6b55; } .h-purple { background: #3d3478; } .h-amber { background: #8a5a12; } .h-navy { background: #1a2d4d; }
+.setup { display: grid; grid-template-columns: 78px 1fr; row-gap: 4px; column-gap: 6px; font-size: 9.4pt; }
+.setup b { color: #0f1d33; }
+.big { font-size: 25pt; font-weight: 800; color: #0f1d33; line-height: 1; letter-spacing: -.5px; }
+.big small { font-size: 12pt; font-weight: 700; }
+.lbl { font-size: 8pt; font-weight: 700; color: #3d3478; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.tile { background: #e8e5f7; border-radius: 6px; padding: 6px 8px; }
+.tile p { margin: 3px 0 0; font-size: 8.8pt; line-height: 1.25; }
+.trade .big { font-size: 19pt; color: #8a5a12; }
+.trade p { margin: 7px 0 0; }
+.take { background: linear-gradient(100deg, #f4f6fa 55%, #dfe7f3); }
+.take .bd { font-size: 10.6pt; font-weight: 600; color: #0f1d33; }
+.foot { color: #dfe7f3; font-size: 9pt; display: flex; gap: 14px; align-items: center; padding: 1px 4px 0; }
+.foot b { color: #fff; font-size: 10.5pt; }
+.foot span.sep { color: #6b7d99; }
+.tiny { font-size: 7pt; color: #9aaccc; margin-left: auto; text-align: right; line-height: 1.25; }
+.planned { display: inline-block; font-size: 7.2pt; font-weight: 700; background: #8a8f98; color: #fff; padding: 1px 5px; border-radius: 3px; }
+.done { display: inline-block; font-size: 7.2pt; font-weight: 700; background: #2e7d4f; color: #fff; padding: 1px 5px; border-radius: 3px; vertical-align: 1px; }
+</style></head><body>
+
+<div class="top">
+  <div class="side lstm">
+    <h1>LSTM</h1>
+    <div class="sub">Reads the last hour of 5-minute bars <b>one step at a time</b>, carrying a memory forward. The foundational model for market prediction.</div>
+    <svg viewBox="0 0 300 92" width="96%" role="img" aria-label="LSTM diagram: six price candles feed a chain of memory cells, each passing its state to the next.">
+      <g stroke="#2c4f86" stroke-width="2" fill="none">
+        <path d="M44 30 H62" marker-end="url(#a1)"/><path d="M94 30 H112" marker-end="url(#a1)"/><path d="M144 30 H162" marker-end="url(#a1)"/><path d="M194 30 H212" marker-end="url(#a1)"/><path d="M244 30 H262" marker-end="url(#a1)"/>
+      </g>
+      <defs><marker id="a1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#2c4f86"/></marker></defs>
+      <g fill="#2c4f86">
+        <rect x="14" y="16" width="30" height="28" rx="5"/><rect x="64" y="16" width="30" height="28" rx="5"/><rect x="114" y="16" width="30" height="28" rx="5"/>
+        <rect x="164" y="16" width="30" height="28" rx="5"/><rect x="214" y="16" width="30" height="28" rx="5"/><rect x="264" y="16" width="30" height="28" rx="5"/></g>
+      <g stroke="#2c4f86" stroke-width="1.5"><line x1="29" y1="62" x2="29" y2="46"/><line x1="79" y1="62" x2="79" y2="46"/><line x1="129" y1="62" x2="129" y2="46"/><line x1="179" y1="62" x2="179" y2="46"/><line x1="229" y1="62" x2="229" y2="46"/><line x1="279" y1="62" x2="279" y2="46"/></g>
+      <g stroke="#333" stroke-width="1"><line x1="29" y1="64" x2="29" y2="90"/><line x1="79" y1="64" x2="79" y2="90"/><line x1="129" y1="64" x2="129" y2="90"/><line x1="179" y1="64" x2="179" y2="90"/><line x1="229" y1="64" x2="229" y2="90"/><line x1="279" y1="64" x2="279" y2="90"/></g>
+      <g><rect x="24" y="70" width="10" height="14" fill="#2e7d4f"/><rect x="74" y="74" width="10" height="12" fill="#c0392b"/><rect x="124" y="68" width="10" height="16" fill="#2e7d4f"/><rect x="174" y="72" width="10" height="10" fill="#2e7d4f"/><rect x="224" y="70" width="10" height="15" fill="#c0392b"/><rect x="274" y="66" width="10" height="18" fill="#2e7d4f"/></g>
+    </svg>
+    <div class="cite">Foundational: Fischer &amp; Krauss, 2018, <i>Eur. J. Oper. Res.</i> &mdash; <a href="https://doi.org/10.1016/j.ejor.2017.11.054">doi.org/10.1016/j.ejor.2017.11.054</a></div>
+  </div>
+  <div class="vs">VS</div>
+  <div class="side trans">
+    <h1>Transformer</h1>
+    <div class="sub">Uses <b>attention</b> to compare every bar in the hour with every other bar at once. But do Transformers really beat a plain linear model on time series?</div>
+    <svg viewBox="0 0 300 92" width="96%" role="img" aria-label="Transformer diagram: six price candles, each connected to every other by attention arcs.">
+      <g stroke="#c47a12" stroke-width="1.6" fill="none" opacity=".85">
+        <path d="M29 46 Q54 18 79 46"/><path d="M29 46 Q79 4 129 46"/><path d="M29 46 Q104 -8 179 46"/><path d="M29 46 Q129 -18 229 46"/><path d="M29 46 Q154 -26 279 46"/>
+        <path d="M79 46 Q104 18 129 46"/><path d="M129 46 Q154 18 179 46"/><path d="M179 46 Q204 18 229 46"/><path d="M229 46 Q254 18 279 46"/>
+        <path d="M79 46 Q129 4 179 46"/><path d="M129 46 Q179 4 229 46"/><path d="M179 46 Q229 4 279 46"/><path d="M79 46 Q154 -8 229 46"/><path d="M129 46 Q204 -8 279 46"/><path d="M79 46 Q179 -18 279 46"/>
+      </g>
+      <g fill="#c47a12"><circle cx="29" cy="50" r="5"/><circle cx="79" cy="50" r="5"/><circle cx="129" cy="50" r="5"/><circle cx="179" cy="50" r="5"/><circle cx="229" cy="50" r="5"/><circle cx="279" cy="50" r="5"/></g>
+      <g stroke="#333" stroke-width="1"><line x1="29" y1="64" x2="29" y2="90"/><line x1="79" y1="64" x2="79" y2="90"/><line x1="129" y1="64" x2="129" y2="90"/><line x1="179" y1="64" x2="179" y2="90"/><line x1="229" y1="64" x2="229" y2="90"/><line x1="279" y1="64" x2="279" y2="90"/></g>
+      <g><rect x="24" y="70" width="10" height="14" fill="#2e7d4f"/><rect x="74" y="74" width="10" height="12" fill="#c0392b"/><rect x="124" y="68" width="10" height="16" fill="#2e7d4f"/><rect x="174" y="72" width="10" height="10" fill="#2e7d4f"/><rect x="224" y="70" width="10" height="15" fill="#c0392b"/><rect x="274" y="66" width="10" height="18" fill="#2e7d4f"/></g>
+    </svg>
+    <div class="cite">Recent: Zeng et al., 2023, <i>Are Transformers Effective for Time Series Forecasting?</i> AAAI &mdash; <a href="https://arxiv.org/abs/2205.13504">arxiv.org/abs/2205.13504</a></div>
+  </div>
+</div>
+
+<div class="qbar"><b>The question:</b> every 5 minutes, will the S&amp;P 500 jump <b>+10 points</b>, drop <b>&minus;10</b>, or do neither in the next 30 minutes? Can deep sequence models call it, and does any skill survive trading costs?</div>
+
+<div class="row r2">
+  <div class="card"><div class="hd h-blue">Study setup</div><div class="bd">
+    <div class="setup">
+      <b>Data:</b><span>1 year of S&amp;P 500 index prices &rarr; 5-min bars (17,677 samples, 250 days)</span>
+      <b>Input:</b><span>last 12 bars (1 hour), price-only features</span>
+      <b>Models:</b><span>LSTM, Transformer (2 layers, 4 heads), plus logistic regression (Zeng's linear challenger), GBM, random</span>
+      <b>Testing:</b><span>walk-forward: 120 never-seen days, 5 seeds each</span>
+      <b>Costs:</b><span>0.75 points per trade, max 3 alerts/day</span>
+      <b>Hardware:</b><span>laptop CPU</span>
+    </div></div></div>
+  <div class="card"><div class="hd h-green">Hypothesis</div><div class="bd">
+    <p style="margin:0 0 5px">Fischer &amp; Krauss showed LSTMs beat classic models on the S&amp;P 500, but their edge faded and costs ate most of it. Zeng et al. showed simple linear models often beat Transformers on time series.</p>
+    <p style="margin:0"><b>Hypothesis:</b> attention across the whole hour finds intraday patterns the LSTM misses, so the Transformer gets <b>lower prediction error</b> and <b>positive net points after costs</b>.</p>
+  </div></div>
+</div>
+
+<div class="row r3">
+  <div class="card"><div class="hd h-purple">Results &mdash; no proven edge <span class="done">completed</span></div><div class="bd">
+    <div class="tiles">
+      <div class="tile"><div class="lbl">Prediction error (log loss)</div><div class="big">0.88 <small>vs 1.05</small></div><p>Every model beat the base rate. Best: LSTM. The Transformer (0.893) did <b>not</b> beat logistic regression (0.889).</p></div>
+      <div class="tile"><div class="lbl">Transformer, net after costs</div><div class="big">+39 <small>&plusmn; 85 pts</small></div><p>Only positive model, but the seed-to-seed spread is bigger than the gain.</p></div>
+    </div>
+    <svg viewBox="0 0 360 98" width="100%" role="img" aria-label="Net points after costs over 120 test days, mean of 5 seeds: random minus 269, GBM minus 139, logistic minus 91, LSTM minus 84, Transformer plus 39.">
+      <g font-family="Helvetica, Arial, sans-serif" font-size="8.5">
+      <!-- x(v) = 70 + (v+300)*0.72 ; zero at 286 -->
+      <line x1="286" y1="2" x2="286" y2="84" stroke="#333"/>
+      <g text-anchor="end" fill="#1c2430"><text x="64" y="12">Random</text><text x="64" y="28">GBM</text><text x="64" y="44">Logistic</text><text x="64" y="60">LSTM</text><text x="64" y="76">Transformer</text></g>
+      <rect x="92.3" y="4" width="193.7" height="11" fill="#b8bccb"/>
+      <rect x="185.9" y="20" width="100.1" height="11" fill="#a59fcf"/>
+      <rect x="220.5" y="36" width="65.5" height="11" fill="#a59fcf"/>
+      <rect x="225.5" y="52" width="60.5" height="11" fill="#2c4f86"/>
+      <rect x="286" y="68" width="27.8" height="11" fill="#c47a12"/>
+      <g font-weight="700"><text x="96" y="13" fill="#fff">&minus;269</text><text x="181" y="29" text-anchor="end">&minus;139</text><text x="216" y="45" text-anchor="end">&minus;91</text><text x="221" y="61" text-anchor="end">&minus;84</text><text x="318" y="77">+39</text></g>
+      <text x="196" y="95" fill="#555" text-anchor="middle">net S&amp;P points after costs, 120 test days (mean of 5 seeds)</text>
+      </g>
+    </svg>
+  </div></div>
+  <div class="card trade"><div class="hd h-amber">Tradeoff &amp; limitation</div><div class="bd">
+    <div class="big">Skill &ne; profit</div>
+    <p>A model can predict better than chance and still lose money after costs.</p>
+    <p><b>Earlier result:</b> on daily SPY data, every model just learned "the market usually goes up."</p>
+    <p><b>Important limitation:</b> one year, one market, 5 seeds. The seed spread is as large as the gaps between models.</p>
+    <p><span class="planned">planned, not run yet</span> Score the frozen models on trading days after Nov 10.</p>
+  </div></div>
+</div>
+
+<div class="card take"><div class="hd h-navy">Takeaway</div><div class="bd">
+  Hypothesis not supported: attention gave the best hit rate (49%) but not the lowest error, and no model's profit beats seed noise, which echoes both papers. Come see how to build an honest time-series backtest and why "beats the base rate" is not the same as "makes money."
+</div></div>
+
+<div class="foot"><b>Parjinder Singh</b><span class="sep">|</span><span>CSCI 267 Deep Learning, Fall 2026</span>
+  <span class="tiny">Backtest only, not trading advice.<br>Data: Skylit (skylit.ai). Charts: own experiments.</span></div>
+</body></html>

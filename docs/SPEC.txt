@@ -1,0 +1,56 @@
+Deep Learning Trading Bot
+Implementation brief for Claude  |  CSCI 267 – Fall 2026  |  Draft v1.0
+Project status: proposed; course instructor approval and platform/API capabilities not yet confirmed.
+1. Objective and research question
+Build a reproducible Python-based, deep-learning trading research system that trains models on historical market data, backtests their predictions, and optionally sends simulated orders through a supported paper-trading interface. No real-money execution in the initial version.
+Primary research question: Do sequence-based deep learning models (LSTM and Transformer) improve out-of-sample trading performance over simple baselines when evaluated with realistic transaction costs and strict prevention of look-ahead bias?
+Initial market: SPY ETF, daily candles. Expand to intraday data or other assets only after a robust daily-data baseline works.
+2. Academic requirements (from course syllabus, pp. 5–6)
+The final research project is 25% of the course grade. It must go beyond straightforward application and include thoughtful experimental analysis.
+Four deliverables: proposal (question, prior work, experimental plan, success criteria); mid-semester progress report (work, preliminary results, challenges); conference-style final paper (methods, results, critical analysis, limitations); oral presentation.
+Evaluation emphasizes experimental design, critical reasoning, literature understanding, and written/oral clarity. Presentation dates listed: Dec 1, 3, and 8, 2026 (syllabus p. 14).
+Specific proposal, progress-report, and paper deadlines are not listed in the syllabus; confirm on Canvas or with Dr. Ruby.
+3. Minimum viable system
+Market data: ingest historical OHLCV data with timestamps, adjustment policy, source metadata, and local caching. Start with a legal, accessible data provider; verify rate limits and licensing.
+Features: past returns, rolling volatility, moving averages, volume changes, and optional technical indicators. Compute all features using information available at decision time only.
+Prediction target: next-session directional return or next-session return; document target and trade timing precisely.
+Models: naive no-trade / buy-and-hold baseline, a simple logistic-regression or linear baseline, an LSTM, and a small Transformer encoder.
+Signal policy: convert forecasts to long / flat positions with configurable confidence threshold. Do not add shorting or options until the basic system is validated.
+Backtester: time-ordered signals and execution, cash/position tracking, transaction costs, slippage, equity curve, trade ledger, and drawdown.
+Paper trading: optional adapter that can submit and reconcile simulated orders only after manual enablement. Default to backtest-only mode.
+Reports: reproducible charts and CSV/JSON outputs, including experiment configurations and seeds.
+4. Experimental design and success criteria
+Use chronological train/validation/test splits (example: 60%/20%/20%); do not shuffle time series. Prefer rolling or walk-forward evaluation when feasible.
+Fit scalers and feature transforms on training data only. Prevent future-price leakage from targets, indicators, normalization, and execution assumptions.
+Tune hyperparameters on validation data only; keep test data untouched until final evaluation. Repeat model training across multiple random seeds.
+Report directional accuracy, precision/recall where appropriate, cumulative net return, annualized return, Sharpe ratio, maximum drawdown, turnover, number of trades, and performance after costs.
+Compare LSTM vs Transformer vs simpler baselines under identical data splits, features, execution assumptions, and compute budget.
+Run at least one ablation (e.g., without volatility features or without volume features), and a sensitivity test on fees/slippage.
+Success is a defensible comparison and reproducible findings—not a promise of profit or superiority over buy-and-hold.
+5. Skylit integration — conditional
+Skylit is a user-mentioned potential integration. Before writing adapter code, Claude must verify the exact product, current official API documentation, authentication, data endpoints, supported instruments, rate limits, costs, terms, and whether paper-order execution is available. Do not assume any named API, endpoint, or capability exists. If there is no documented supported API, keep Skylit outside the MVP and use a replaceable market-data/paper-broker interface.
+Never request secrets in chat or commit credentials to git. Use environment variables and an example .env file without real values. No live orders, brokerage credentials, or automatic account connection without explicit user authorization.
+6. Proposed technical architecture
+Python 3.11+; PyTorch; pandas / NumPy; scikit-learn; matplotlib; pytest; optional Streamlit dashboard. Keep the project modular so data source, model, strategy, and execution can be replaced independently.
+Suggested modules: src/data/ (providers, cleaning, features), src/models/ (baselines, lstm, transformer), src/train/ (training, evaluation), src/strategy/ (signals, risk), src/backtest/ (execution simulation, metrics), src/integrations/ (optional Skylit/paper broker), tests/, configs/, notebooks/, reports/.
+7. Development plan for Claude
+Phase 1 — Scaffold
+Create repo structure, requirements/pyproject, README, configuration, tests, and a working OHLCV loader.
+Phase 2 — Baselines
+Implement chronological splits, leakage-safe features, buy-and-hold and linear baseline, and cost-aware backtester.
+Phase 3 — Deep learning
+Implement and train LSTM; then small Transformer. Save checkpoints and evaluation results.
+Phase 4 — Research evaluation
+Run controlled comparisons, ablations, fee/slippage sensitivity, charts, and failure analysis.
+Phase 5 — Optional integration
+Verify Skylit APIs and implement a sandbox/paper adapter only if documented and permitted.
+Phase 6 — Submission
+Produce proposal, progress report, conference-style paper, and presentation from actual measured results.
+8. Non-negotiable safeguards
+Default mode is research/backtesting. Paper orders require an explicit configuration switch; live trading is out of scope.
+Never represent backtested returns as expected future profits. Explicitly discuss overfitting, nonstationarity, survivorship bias, and market regime shifts.
+Use deterministic seeds where possible; log data version, experiment parameters, package versions, and metrics.
+Validate calculations with unit tests, including position timing, transaction costs, and no future-data access.
+9. First instruction to Claude
+Act as a senior Python/PyTorch engineer and research collaborator. Use this specification as the project contract. Start by proposing a concise MVP architecture and repository tree, identifying unresolved choices, and implementing Phase 1 in small runnable increments. Do not invent Skylit API functionality. Give complete files, exact commands, tests, and expected outputs. Ask for credentials only when an integration is verified and actually needed. Keep the academic research comparison central to every design decision.
+Decisions to confirm before implementation: preferred data source; daily vs intraday frequency (default daily); local machine vs Colab; whether Skylit has official accessible developer documentation; instructor approval of the project topic.

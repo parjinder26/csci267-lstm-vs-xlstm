@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CSCI 267 Project Flyer</title>
+<style>
+@page { size: letter; margin: 0.35in; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 11pt/1.38 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1c2430; }
+h1 { font-size: 22pt; line-height: 1.12; margin: 0 0 3px; color: #0d2a4a; }
+.by { font-size: 11.5pt; color: #444; margin-bottom: 6px; }
+.q { background: #0d2a4a; color: #fff; padding: 9px 12px; border-radius: 5px; font-size: 12.4pt; margin-bottom: 16px; }
+.q b { color: #ffd479; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+h2 { font-size: 13.5pt; color: #0d2a4a; margin: 12px 0 7px; border-bottom: 1.5px solid #c9d6e6; padding-bottom: 1px; }
+p { margin: 0 0 11px; }
+ul { margin: 0 0 4px; padding-left: 14px; } li { margin-bottom: 6px; }
+.paper { background: #f2f6fb; border-left: 3px solid #4a78b0; padding: 9px 11px; margin-bottom: 11px; }
+.paper.recent { border-left-color: #c47a12; background: #fbf6ee; }
+.tag { font-size: 8.4pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4a78b0; }
+.recent .tag { color: #c47a12; }
+a { color: #1f5ea8; text-decoration: none; }
+table { border-collapse: collapse; width: 100%; font-size: 11.2pt; margin: 2px 0 10px; }
+th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid #e1e7ef; }
+th:first-child, td:first-child { text-align: left; }
+th { color: #555; font-weight: 600; }
+.best { font-weight: 700; color: #0d2a4a; }
+.status { font-size: 8.4pt; font-weight: 700; padding: 1px 5px; border-radius: 3px; color: #fff; background: #2e7d4f; }
+.status.plan { background: #8a8f98; }
+.take { background: #fff6dc; border: 1px solid #e8cf7f; border-radius: 5px; padding: 11px 13px; margin-top: 16px; }
+.foot { font-size: 8.5pt; color: #666; margin-top: 22px; }
+figure { margin: 2px 0 3px; } figcaption { font-size: 8.6pt; color: #555; }
+</style></head><body>
+
+<h1>LSTM vs. xLSTM: Can a 2025 Upgrade Call<br>the Next 10-Point S&amp;P 500 Move?</h1>
+<div class="by"><b>Parjinder Singh</b> &nbsp;·&nbsp; CSCI 267 Deep Learning, Fall 2026</div>
+
+<div class="q"><b>Question:</b> Does replacing a plain LSTM cell with TiRex's sLSTM cell (exponential gating) better predict whether the S&amp;P 500 moves +10 or &minus;10 points in the next 30 minutes, with the same data and training budget?
+<br><b>Hypothesis:</b> the sLSTM cell gets lower test error than the plain LSTM.</div>
+
+<div class="cols">
+<div>
+<h2>Papers</h2>
+<div class="paper"><span class="tag">Foundational</span><br>
+<b>Hochreiter &amp; Schmidhuber (1997)</b>, Long Short-Term Memory, <i>Neural Computation</i>. <a href="https://doi.org/10.1162/neco.1997.9.8.1735">doi.org/10.1162/neco.1997.9.8.1735</a><br>
+A gated memory cell that carries information through a sequence step by step.</div>
+<div class="paper recent"><span class="tag">Recent</span><br>
+<b>Auer et al. (2025)</b>, TiRex, <i>NeurIPS 2025</i>. <a href="https://arxiv.org/abs/2505.23719">arxiv.org/abs/2505.23719</a><br>
+A forecasting model built on the xLSTM sLSTM cell. It argues LSTMs keep state tracking that Transformers lack.</div>
+<p><b>Connection:</b> the same recurrent memory cell. The sLSTM swaps the LSTM's sigmoid gates for exponential ones, so the cell can overwrite old memories more decisively.</p>
+
+<h2>Experiments</h2>
+<ul>
+<li><b>Data:</b> 1 year of S&amp;P 500 5-minute bars, price only (Data: <a href="https://skylit.ai">Skylit</a>)</li>
+<li><b>Baseline:</b> LSTM. <b>Modification:</b> same-size sLSTM cell. Also: Transformer, logistic regression, random</li>
+<li><b>Testing:</b> walk-forward, 120 unseen days, 5 seeds</li>
+<li><b>Metrics:</b> log loss (how far predicted chances are from what happened; lower is better), hit rate, net points after costs</li>
+<li><b>Simplified:</b> small model trained from scratch, no TiRex pretraining, laptop CPU</li>
+</ul>
+</div>
+
+<div>
+<h2>Baseline results <span class="status">completed</span></h2>
+<table>
+<tr><th>Model</th><th>Log loss &darr;</th><th>Hit rate</th></tr>
+<tr><td>Base rate*</td><td>1.048</td><td>&ndash;</td></tr>
+<tr><td>Logistic</td><td>0.889</td><td>45%</td></tr>
+<tr><td class="best">LSTM</td><td class="best">0.882</td><td>45%</td></tr>
+<tr><td>Transformer</td><td>0.893</td><td class="best">49%</td></tr>
+</table>
+<p style="font-size:9pt;color:#555;margin-top:-6px">*Base rate: always guesses each outcome's usual frequency.</p>
+<figure>
+<svg viewBox="0 0 360 150" width="100%" role="img" aria-label="Net points after costs on 120 test days, mean of 5 seeds with one standard deviation bars: random alerts minus 269 plus or minus 204, GBM minus 139, logistic minus 91, LSTM minus 84 plus or minus 107, Transformer plus 39 plus or minus 85.">
+  <g font-family="Helvetica, Arial, sans-serif" font-size="9">
+  <!-- x(v) = 92 + (v + 500) * 0.4 ; zero at 292 -->
+  <line x1="292" y1="6" x2="292" y2="124" stroke="#333" stroke-width="1"/>
+  <g stroke="#e3e8ef"><line x1="132" y1="6" x2="132" y2="124"/><line x1="212" y1="6" x2="212" y2="124"/></g>
+  <g fill="#666" text-anchor="middle"><text x="132" y="135">&minus;400</text><text x="212" y="135">&minus;200</text><text x="292" y="135">0</text><text x="332" y="135">+100</text></g>
+  <text x="222" y="147" fill="#555" text-anchor="middle">net points after costs, 120 test days (bars = &plusmn;1 SD over 5 seeds)</text>
+  <g text-anchor="end" fill="#1c2430">
+   <text x="86" y="20">Random (&minus;269)</text><text x="86" y="44">GBM</text><text x="86" y="68">Logistic</text><text x="86" y="92">LSTM</text><text x="86" y="116">Transformer</text></g>
+  <rect x="184.4" y="10" width="107.6" height="14" fill="#b8c2cf"/>
+  <rect x="236.5" y="34" width="55.5" height="14" fill="#9fb2c9"/>
+  <rect x="255.6" y="58" width="36.4" height="14" fill="#9fb2c9"/>
+  <rect x="258.3" y="82" width="33.7" height="14" fill="#4a78b0"/>
+  <rect x="292" y="106" width="15.4" height="14" fill="#c47a12"/>
+  <g stroke="#222" stroke-width="1">
+   <line x1="102.8" y1="17" x2="266" y2="17"/><line x1="102.8" y1="13" x2="102.8" y2="21"/><line x1="266" y1="13" x2="266" y2="21"/>
+   <line x1="215.7" y1="89" x2="300.9" y2="89"/><line x1="215.7" y1="85" x2="215.7" y2="93"/><line x1="300.9" y1="85" x2="300.9" y2="93"/>
+   <line x1="273.4" y1="113" x2="341.4" y2="113"/><line x1="273.4" y1="109" x2="273.4" y2="117"/><line x1="341.4" y1="109" x2="341.4" y2="117"/></g>
+  <g font-weight="700" font-size="8.5"><text x="232" y="44" text-anchor="end">&minus;139</text><text x="251" y="68" text-anchor="end">&minus;91</text><text x="211" y="92" text-anchor="end">&minus;84</text><text x="345" y="113">+39</text></g>
+  </g>
+</svg>
+</figure>
+<p><b>So far:</b> the LSTM has the lowest error, beating the Transformer, which fits TiRex's claim. No model shows a proven profit.</p>
+<p><span class="status plan">planned</span> Run the sLSTM on the same splits and seeds, then test on days after Nov 10, which no model has seen.</p>
+
+<div class="take"><b>Why come:</b> does a 2025 upgrade to a 1997 cell help on noisy market data?</div>
+</div>
+</div>
+<div class="foot">Backtest only, not trading advice. Data: Skylit (skylit.ai). Also see Beck et al., xLSTM, NeurIPS 2024.</div>
+</body></html>

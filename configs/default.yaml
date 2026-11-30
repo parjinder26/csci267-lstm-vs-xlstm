@@ -1,0 +1,45 @@
+# Main experiment: SPY daily, LSTM vs Transformer vs baselines.
+run_name: spy_daily
+
+data:
+  source: yahoo          # "yahoo" (yfinance, adjusted prices) or "synthetic" (offline, for tests)
+  ticker: SPY
+  start: "2005-01-01"
+  end: "2026-10-01"
+  cache_dir: data/raw
+
+features:
+  groups: [returns, volatility, trend, volume, candles]
+
+split:                   # chronological, never shuffled across time
+  train: 0.6
+  val: 0.2               # test = remainder
+
+window: 30               # days of history fed to the sequence models
+
+models: [buy_and_hold, no_trade, logistic, lstm, transformer]
+seeds: [0, 1, 2, 3, 4]
+
+training:
+  epochs: 60
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 10           # early stopping on validation loss
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  d_model: 32
+  heads: 4
+  transformer_layers: 2
+
+strategy:
+  threshold: 0.5         # go long when P(up) > threshold, otherwise flat
+
+backtest:
+  initial_cash: 10000
+  cost_bps: 1.0          # commission per unit of turnover, basis points
+  slippage_bps: 1.0
+
+ablations: [candles, volatility, volume]          # retrain with each feature group removed
+cost_sensitivity_bps: [0, 2, 5, 10, 20]  # total cost+slippage per trade, re-backtested on test

@@ -1,0 +1,57 @@
+data:
+  cache_dir: data/raw
+  end: null
+  interval: 5m
+  minutes: 5
+  symbol: ES=F
+features:
+  groups:
+  - returns
+  - volatility
+  - trend
+  - volume
+  - candles
+max_alerts_per_day: 3
+min_val_alerts: 3
+models:
+- base_rate
+- random
+- logistic
+- lstm
+- slstm
+- transformer
+point_value: 5.0
+run_name: colab_demo
+seeds:
+- 0
+- 1
+- 2
+target:
+  cost_points: 0.75
+  horizon_bars: 6
+  move_points: 10.0
+threshold_grid:
+- 0.35
+- 0.4
+- 0.45
+- 0.5
+- 0.55
+- 0.6
+training:
+  batch_size: 64
+  d_model: 32
+  dropout: 0.2
+  epochs: 40
+  gbm_trees: 150
+  heads: 4
+  hidden: 32
+  layers: 1
+  lr: 0.001
+  patience: 6
+  transformer_layers: 2
+  weight_decay: 0.001
+walk_forward:
+  test_days: 5
+  train_days: 20
+  val_days: 5
+window: 12

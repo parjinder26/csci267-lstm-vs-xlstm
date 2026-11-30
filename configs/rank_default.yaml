@@ -1,0 +1,45 @@
+# Stock-ranking bot: which large US stocks do best tomorrow? Settings were fixed before seeing test
+# results. Do not tune them on these results, or the walk-forward test stops being honest.
+run_name: rank_largecap
+
+data:
+  source: yahoo
+  benchmark: SPY
+  start: "2005-01-01"
+  end: "2026-11-01"
+  cache_dir: data/raw
+
+features:
+  groups: [returns, volatility, trend, volume, candles]
+
+window: 30
+walk_forward:            # train on all earlier years, validate on val_years, test the next refit_years
+  first_test_year: 2019
+  refit_years: 2
+  val_years: 2
+
+models: [random, momentum_20d, reversal_5d, ridge, gbm, lstm, transformer]
+seeds: [0, 1, 2]
+
+training:
+  epochs: 20
+  days_per_epoch: 800
+  batch_days: 8
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 4            # early stopping on validation daily IC
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  d_model: 32
+  heads: 4
+  transformer_layers: 2
+  gbm_trees: 150
+
+portfolio:
+  k: 10                  # hold 10 equal-weighted stocks, long only
+  buffer: 10             # keep a holding until it falls out of the top 20
+
+cost_bps: 5              # per dollar traded, buys and sells both pay
+cost_sensitivity_bps: [0, 2, 5, 10, 20]
+ablations: [candles]

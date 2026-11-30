@@ -1,0 +1,19 @@
+LSTM vs. xLSTM: Can a 2025 Upgrade Call the Next 10-Point S&P 500 Move?
+Parjinder Singh
+
+Summary: Every 5 minutes, will the S&P 500 rise 10 points, fall 10 points, or do neither in the next 30 minutes? My baseline is the LSTM from the foundational paper (Hochreiter & Schmidhuber 1997, https://doi.org/10.1162/neco.1997.9.8.1735). The modification comes from TiRex (Auer et al., NeurIPS 2025, https://arxiv.org/abs/2505.23719). TiRex builds forecasting on the sLSTM cell from xLSTM, which replaces the LSTM's sigmoid gates with exponential gates so the cell can overwrite old memories more decisively. TiRex argues that LSTMs keep state tracking that Transformers lack.
+
+Hypothesis: with the same data, splits, seeds and training budget, the sLSTM cell gets lower test log loss than the plain LSTM.
+
+Setup: one year of S&P 500 5-minute bars (price only; Data: Skylit), walk-forward testing on 120 never-seen days, 5 random seeds. Metrics are log loss (lower is better), hit rate, and net points after a 0.75-point cost per trade. Simplifications: a small model trained from scratch on a laptop CPU, without TiRex's pretraining.
+
+Completed (baseline): the LSTM had the lowest test log loss (0.882, against 1.048 for the base rate), beating the Transformer (0.893), which fits TiRex's claim. No model shows a proven profit after costs, since the seed-to-seed spread is as large as the gaps between models.
+
+Planned: run the sLSTM on the same splits and seeds, then test on trading days after Nov 10 that no model has seen.
+
+Come to the talk to see whether a 2025 upgrade to a 1997 memory cell helps on noisy market data.
+
+The one-page flyer is attached as a PDF.
+
+Image alt text (if you embed the flyer as an image):
+One-page project flyer titled "LSTM vs. xLSTM: Can a 2025 Upgrade Call the Next 10-Point S&P 500 Move?" by Parjinder Singh. The left side lists the foundational paper (Hochreiter & Schmidhuber 1997, LSTM), the recent paper (Auer et al. 2025, TiRex, NeurIPS 2025), how they connect, and the experiment setup. The right side shows baseline results marked completed: a table of test log loss (base rate 1.048, logistic 0.889, LSTM 0.882, Transformer 0.893) and a bar chart of net points after costs over 120 test days (random -269, GBM -139, logistic -91, LSTM -84, Transformer +39). A gray "planned" label says the sLSTM model has not been run yet.
