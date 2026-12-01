@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LSTM vs sLSTM Slides</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1a2230; }
+.s { width: 13.333in; height: 7.5in; padding: 0.55in 0.7in 0.45in; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+.s:last-child { page-break-after: auto; }
+.s h2 { font-size: 30pt; margin: 0 0 4px; color: #0d2a4a; letter-spacing: -.3px; }
+.s .kick { font-size: 12pt; font-weight: 700; color: #c46a12; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.s .lead { font-size: 16pt; color: #3a4554; margin: 0 0 18px; }
+.s p, .s li { font-size: 18pt; line-height: 1.4; }
+.s ul { margin: 6px 0; padding-left: 26px; } .s li { margin-bottom: 9px; }
+.foot { position: absolute; bottom: 0.22in; left: 0.7in; right: 0.7in; font-size: 9.5pt; color: #8a93a0; display: flex; justify-content: space-between; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+.c64 { grid-template-columns: 1.25fr 1fr; }
+.card { background: #f3f6fa; border-radius: 10px; padding: 16px 20px; }
+.card.orange { background: #fbf3e7; }
+.card h3 { margin: 0 0 6px; font-size: 17pt; color: #0d2a4a; }
+.tag { font-size: 10.5pt; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #2c5d9e; }
+.orange .tag { color: #c46a12; }
+.eq { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 19pt; background: #fff; border-radius: 6px; padding: 8px 12px; margin: 8px 0; text-align: center; }
+.cite { font-size: 11pt; color: #555; margin-top: 8px; }
+.cite a, a { color: #1f5ea8; text-decoration: none; }
+table { border-collapse: collapse; font-size: 16.5pt; width: 100%; }
+th, td { padding: 7px 10px; border-bottom: 1px solid #d9e0ea; text-align: right; }
+th { font-size: 12.5pt; color: #555; font-weight: 600; border-bottom: 2px solid #0d2a4a; }
+th:first-child, td:first-child { text-align: left; }
+tr.hl td { background: #fbf3e7; font-weight: 700; }
+tr.base td { background: #eef3fa; font-weight: 700; }
+.big { font-size: 44pt; font-weight: 800; color: #0d2a4a; line-height: 1; }
+.big small { font-size: 17pt; font-weight: 600; color: #555; }
+.callout { background: #0d2a4a; color: #fff; border-radius: 10px; padding: 16px 22px; font-size: 19pt; line-height: 1.35; }
+.callout b { color: #ffd479; }
+img { display: block; max-width: 100%; }
+.cap { font-size: 11pt; color: #666; margin-top: 4px; }
+.title { background: #0d2a4a; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.title h1 { font-size: 40pt; line-height: 1.12; margin: 0 0 18px; letter-spacing: -.5px; }
+.title .sub { font-size: 18pt; color: #c9d6e6; margin-bottom: 36px; }
+.title .who { font-size: 18pt; } .title .who b { color: #ffd479; }
+.title .links { font-size: 12.5pt; color: #c9d6e6; margin-top: 26px; }
+.title .links a { color: #9cc3ff; }
+.check li { list-style: none; position: relative; } .check { padding-left: 4px; }
+.ok::before { content: "\2713"; color: #2e7d4f; font-weight: 800; margin-right: 10px; }
+.no::before { content: "\2717"; color: #b23b2b; font-weight: 800; margin-right: 10px; }
+.mid::before { content: "~"; color: #c46a12; font-weight: 800; margin-right: 12px; }
+.pill { display: inline-block; font-size: 11pt; font-weight: 700; padding: 2px 9px; border-radius: 4px; color: #fff; background: #2e7d4f; vertical-align: 3px; }
+</style></head><body>
+
+<!-- 1 -->
+<section class="s title">
+  <div class="kick" style="color:#ffd479">CSCI 267 Deep Learning &middot; Graduate Project</div>
+  <h1>Does a 2025 Upgrade to the LSTM Cell Help?<br>LSTM vs. sLSTM for Intraday S&amp;P 500 Moves</h1>
+  <div class="sub">Hochreiter &amp; Schmidhuber (1997) &nbsp;&rarr;&nbsp; TiRex (Auer et al., NeurIPS 2025)</div>
+  <div class="who"><b>Parjinder Singh</b> &nbsp;&middot;&nbsp; Fall 2026</div>
+  <div class="links">Code: <a href="https://github.com/parjinder26/csci267-lstm-vs-xlstm">github.com/parjinder26/csci267-lstm-vs-xlstm</a> &nbsp;&middot;&nbsp; Colab: <a href="https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb">notebooks/colab_overview.ipynb</a></div>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <div class="kick">Research question</div>
+  <h2>Can a model call the next 10-point move?</h2>
+  <p class="lead">Every 5 minutes during the session, predict one of three outcomes for the next 30 minutes.</p>
+  <div class="cols c64">
+    <div>
+      <svg viewBox="0 0 560 250" width="100%" role="img" aria-label="Price path from the decision point: it can touch plus 10 first, minus 10 first, or neither within 6 bars.">
+        <g font-family="Helvetica, Arial" font-size="15">
+        <line x1="40" y1="60" x2="540" y2="60" stroke="#2e7d4f" stroke-dasharray="6 5" stroke-width="2"/><text x="545" y="65" fill="#2e7d4f" text-anchor="end" dy="-10">+10 pts &rarr; UP</text>
+        <line x1="40" y1="200" x2="540" y2="200" stroke="#b23b2b" stroke-dasharray="6 5" stroke-width="2"/><text x="545" y="222" fill="#b23b2b" text-anchor="end">&minus;10 pts &rarr; DOWN</text>
+        <line x1="40" y1="130" x2="540" y2="130" stroke="#c9d1dc" stroke-width="1"/>
+        <rect x="160" y="40" width="370" height="180" fill="#0d2a4a" opacity=".05"/>
+        <text x="345" y="242" fill="#555" text-anchor="middle">next 6 bars = 30 minutes (else NEITHER)</text>
+        <polyline points="40,150 70,140 100,146 130,128 160,130 200,120 240,128 280,104 320,92 360,70 380,58" fill="none" stroke="#0d2a4a" stroke-width="3"/>
+        <circle cx="160" cy="130" r="7" fill="#c46a12"/><text x="160" y="160" fill="#c46a12" text-anchor="middle" font-weight="700">decide here</text>
+        <text x="96" y="104" fill="#555" text-anchor="middle">last hour = 12 bars</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="callout"><b>Question:</b> with identical data, splits, seeds and size, does swapping the LSTM cell for TiRex's <b>sLSTM</b> cell lower test log loss?<br><br><b>Hypothesis:</b> yes, the sLSTM gets lower log loss than the LSTM.</div>
+      <p style="font-size:14pt;color:#555;margin-top:14px"><b>Log loss</b> = how far the predicted probabilities are from what happened. Lower is better.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="s">
+  <div class="kick">Two papers</div>
+  <h2>From the 1997 LSTM to TiRex (2025)</h2>
+  <div class="cols" style="margin-top:16px">
+    <div class="card"><span class="tag">Foundational</span><h3>Long Short-Term Memory (1997)</h3>
+      <ul style="font-size:17.5pt"><li style="font-size:17.5pt">A memory cell with gates fixes vanishing gradients in RNNs</li>
+      <li style="font-size:17.5pt">Sigmoid gates live in (0, 1)</li>
+      <li style="font-size:17.5pt"><b>Limitation</b> (Beck et al. 2024): it can't strongly <i>revise</i> what it has stored</li></ul>
+      <div class="cite">Hochreiter &amp; Schmidhuber, <i>Neural Computation</i> 9(8). <a href="https://doi.org/10.1162/neco.1997.9.8.1735">doi.org/10.1162/neco.1997.9.8.1735</a></div></div>
+    <div class="card orange"><span class="tag">Recent &middot; NeurIPS 2025</span><h3>TiRex: zero-shot forecasting</h3>
+      <ul style="font-size:17.5pt"><li style="font-size:17.5pt">State-of-the-art pretrained forecaster (GiftEval, Chronos-ZS)</li>
+      <li style="font-size:17.5pt">Built on xLSTM's <b>sLSTM</b> cell: "only sLSTM allows for state-tracking"</li>
+      <li style="font-size:17.5pt">Argues Transformers "often fall short" on time series</li></ul>
+      <div class="cite">Auer, Podest, Klotz, B&ouml;ck, Klambauer &amp; Hochreiter. <a href="https://arxiv.org/abs/2505.23719">arxiv.org/abs/2505.23719</a></div></div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <div class="kick">The technical connection</div>
+  <h2>Same memory cell, new gating math</h2>
+  <div class="cols" style="margin-top:10px">
+    <div class="card"><span class="tag">LSTM (baseline)</span>
+      <div class="eq">c<sub>t</sub> = f<sub>t</sub> c<sub>t&minus;1</sub> + i<sub>t</sub> z<sub>t</sub></div>
+      <div class="eq">h<sub>t</sub> = o<sub>t</sub> &middot; tanh(c<sub>t</sub>)</div>
+      <div class="eq">i<sub>t</sub> = &sigma;(&middot;) &isin; (0, 1)</div>
+      <p style="font-size:17.5pt;margin:8px 0 0">A new input can never outweigh what is already stored.</p></div>
+    <div class="card orange"><span class="tag">sLSTM (modification)</span>
+      <div class="eq">c<sub>t</sub> = f<sub>t</sub> c<sub>t&minus;1</sub> + i<sub>t</sub> z<sub>t</sub>, &nbsp; <b style="font-style:normal">n<sub>t</sub> = f<sub>t</sub> n<sub>t&minus;1</sub> + i<sub>t</sub></b></div>
+      <div class="eq">h<sub>t</sub> = o<sub>t</sub> &middot; c<sub>t</sub> / n<sub>t</sub></div>
+      <div class="eq"><b style="font-style:normal">i<sub>t</sub> = exp(&middot;)</b> &nbsp;unbounded</div>
+      <p style="font-size:17.5pt;margin:8px 0 0">Exponential input gate lets new information overwrite old; the normalizer <i>n</i> keeps <i>h</i> on a fixed scale.</p></div>
+  </div>
+  <p style="font-size:14pt;color:#555;margin-top:14px">Equations from Beck et al., xLSTM (NeurIPS 2024). A log-space stabilizer prevents exp() from overflowing without changing <i>h</i>.</p>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="s">
+  <div class="kick">Experimental setup</div>
+  <h2>One year of S&amp;P 500 bars, tested forward in time</h2>
+  <div class="cols c64" style="margin-top:6px">
+    <div>
+      <ul>
+        <li><b>Data:</b> S&amp;P 500 index, 5-minute bars, Nov 2025 &ndash; Nov 2026: <b>17,927</b> decisions on 250 days</li>
+        <li><b>Input:</b> last 12 bars &times; 37 price features (returns, volatility, trend, VWAP, day levels, time of day)</li>
+        <li><b>Models:</b> LSTM vs. sLSTM, both 32 units (9.2k vs 9.1k params); plus Transformer, logistic regression, boosted trees, base rate, random</li>
+        <li><b>Same everything:</b> AdamW, early stopping, 5 seeds, config frozen before any sLSTM result</li>
+        <li><b>Hardware:</b> M1 laptop CPU, 524 s for the whole run</li>
+      </ul>
+    </div>
+    <div>
+      <svg viewBox="0 0 470 270" width="100%" role="img" aria-label="Walk-forward evaluation: six folds, each with an expanding training block, a 20-day validation block and a 20-day test block, moving forward in time.">
+        <g font-family="Helvetica, Arial" font-size="13">
+        <text x="0" y="16" font-weight="700" fill="#0d2a4a">Walk-forward: 6 folds, 120 unseen test days</text>
+        <g transform="translate(0,30)">
+          <rect x="0" y="0" width="200" height="24" fill="#9fb2c9"/><rect x="200" y="0" width="40" height="24" fill="#e8c27a"/><rect x="240" y="0" width="40" height="24" fill="#c46a12"/>
+          <rect x="0" y="32" width="240" height="24" fill="#9fb2c9"/><rect x="240" y="32" width="40" height="24" fill="#e8c27a"/><rect x="280" y="32" width="40" height="24" fill="#c46a12"/>
+          <rect x="0" y="64" width="280" height="24" fill="#9fb2c9"/><rect x="280" y="64" width="40" height="24" fill="#e8c27a"/><rect x="320" y="64" width="40" height="24" fill="#c46a12"/>
+          <text x="180" y="112" fill="#777">&#8942;</text>
+          <rect x="0" y="124" width="400" height="24" fill="#9fb2c9"/><rect x="400" y="124" width="40" height="24" fill="#e8c27a"/><rect x="440" y="124" width="28" height="24" fill="#c46a12"/>
+          <text x="0" y="176" fill="#333">time &rarr;</text>
+          <rect x="0" y="190" width="14" height="14" fill="#9fb2c9"/><text x="20" y="202">train (100+ days)</text>
+          <rect x="150" y="190" width="14" height="14" fill="#e8c27a"/><text x="170" y="202">validation (20)</text>
+          <rect x="290" y="190" width="14" height="14" fill="#c46a12"/><text x="310" y="202">test (20)</text>
+        </g></g>
+      </svg>
+      <p style="font-size:15pt;color:#555">Scaler, early stopping and alert threshold use train / validation only. Test days are never used to choose anything.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267 &middot; Data: Skylit (skylit.ai)</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="s">
+  <div class="kick">Implementation</div>
+  <h2>What I built, reused and left out</h2>
+  <div class="cols" style="margin-top:12px">
+    <div class="card"><h3>Mine</h3>
+      <ul style="font-size:17.5pt">
+        <li style="font-size:17.5pt">sLSTM cell from the equations, with stabilizer</li>
+        <li style="font-size:17.5pt">Labels, features, walk-forward, alert backtest</li>
+        <li style="font-size:17.5pt">134 unit tests: matches plain equations, no future data, finite on huge inputs</li>
+        <li style="font-size:17.5pt">Tests caught a bug: step-0 forget term gave &infin;&nbsp;&times;&nbsp;0&nbsp;=&nbsp;NaN</li>
+      </ul></div>
+    <div class="card orange"><h3>Reused / simplified</h3>
+      <ul style="font-size:17.5pt">
+        <li style="font-size:17.5pt"><b>Reused:</b> PyTorch nn.LSTM &amp; Transformer, scikit-learn, yfinance</li>
+        <li style="font-size:17.5pt"><b>Omitted from TiRex:</b> pretraining, patching, Contiguous Patch Masking, multi-head xLSTM block</li>
+        <li style="font-size:17.5pt"><b>Why:</b> a pure, equal-size cell swap, trained from scratch on a laptop</li>
+        <li style="font-size:17.5pt"><b>Adapted:</b> 3-class classification instead of forecasting</li>
+      </ul></div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="s">
+  <div class="kick">Result 1 &middot; prediction quality</div>
+  <h2>sLSTM is lowest, but only barely</h2>
+  <div class="cols c64" style="margin-top:4px">
+    <div>
+      <table>
+        <tr><th>Model (120 test days)</th><th>Seeds</th><th>Log loss &darr;</th><th>Hit rate</th></tr>
+        <tr><td>Base rate</td><td>1</td><td>1.052</td><td>&ndash;</td></tr>
+        <tr><td>Random</td><td>5</td><td>1.505</td><td>38%</td></tr>
+        <tr><td>Boosted trees</td><td>5</td><td>0.895</td><td>40%</td></tr>
+        <tr><td>Transformer</td><td>5</td><td>0.894</td><td>46%</td></tr>
+        <tr><td>Logistic regression</td><td>1</td><td>0.891</td><td>52%</td></tr>
+        <tr class="base"><td>LSTM (baseline)</td><td>5</td><td>0.8843</td><td>46%</td></tr>
+        <tr class="hl"><td>sLSTM (modification)</td><td>5</td><td>0.8829</td><td>45%</td></tr>
+      </table>
+      <p style="font-size:17.5pt;margin-top:12px">Lower on <b>3 of 5</b> seeds; paired <i>t</i> = &minus;1.53 (4 df, <i>p</i> &asymp; 0.2): <b>not statistically reliable</b>. Every recurrent seed beat every Transformer seed.</p>
+    </div>
+    <div><img src="../report/figs/seeds.png" alt="Per-seed test log loss for LSTM, sLSTM and Transformer."></div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="s">
+  <div class="kick">Result 2 &middot; trading after costs</div>
+  <h2>Better probabilities &ne; profit</h2>
+  <div class="cols c64" style="margin-top:4px">
+    <div><img src="../report/figs/points.png" alt="Net points after costs: logistic +103, Transformer -14, sLSTM -83, LSTM -86, boosted trees -351, random -290."></div>
+    <div>
+      <ul>
+        <li>Alert when a side's probability passes a threshold picked on validation days; exit at &plusmn;10 or after 30 min; <b>0.75-point cost</b> per trade</li>
+        <li>LSTM &minus;86 &plusmn; 91 vs sLSTM <b>&minus;83 &plusmn; 40</b>: same mean, but <b>half the seed-to-seed spread</b></li>
+        <li>Logistic +103 is one deterministic run: unconfirmed</li>
+        <li>No model's profit is reliably above zero</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="s">
+  <div class="kick">Result 3 &middot; why the models are so close</div>
+  <h2>Every network peaks after 1&ndash;2 epochs</h2>
+  <img src="../report/figs/curves.png" alt="Learning curves: training loss falls but validation loss is lowest at epoch 1 or 2, then rises; the sLSTM rises more slowly than the LSTM." style="width:88%;margin:4px auto 0">
+  <div class="cols" style="margin-top:6px;gap:24px">
+    <p style="font-size:15pt;margin:0">Training loss keeps falling; validation loss rises after epoch 1&ndash;2. There is <b>very little signal</b>, so early stopping keeps nearly untrained networks.</p>
+    <p style="font-size:15pt;margin:0">The sLSTM <b>overfits more slowly</b> (fold 6, epoch 11: 0.907 vs 0.946), which matches its steadier results.</p>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="s">
+  <div class="kick">Replication &amp; cost</div>
+  <h2>Same ordering on free data; sLSTM is 1.9&times; slower</h2>
+  <div class="cols" style="margin-top:12px">
+    <div>
+      <table>
+        <tr><th>Yahoo ES futures, 40 test days</th><th>Log loss &darr;</th></tr>
+        <tr><td>Base rate</td><td>1.174</td></tr>
+        <tr><td>Logistic regression</td><td>1.054</td></tr>
+        <tr class="base"><td>LSTM</td><td>1.023</td></tr>
+        <tr><td>Transformer</td><td>1.015</td></tr>
+        <tr class="hl"><td>sLSTM</td><td>0.999</td></tr>
+      </table>
+      <p style="font-size:15pt;color:#555;margin-top:8px">Oct 5 &ndash; Nov 30, 2026, incl. days the main run never saw; 3 seeds. This is what the Colab notebook runs.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Seconds per epoch</th><th>Fold 1</th><th>Fold 6</th></tr>
+        <tr><td>LSTM (fused kernel)</td><td>0.18</td><td>0.35</td></tr>
+        <tr class="hl"><td>sLSTM (Python loop)</td><td>0.34</td><td>0.67</td></tr>
+        <tr><td>Transformer</td><td>0.73</td><td>1.47</td></tr>
+      </table>
+      <p style="font-size:15pt;color:#555;margin-top:8px">The sLSTM's recurrence can't be parallelized over time; a fused kernel would close most of the gap.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="s">
+  <div class="kick">Limitations</div>
+  <h2>What this can and can't show</h2>
+  <ul style="margin-top:14px">
+    <li><b>Effect size vs noise:</b> a 0.0014 log-loss gap needs more than 5 seeds; per-row predictions weren't saved for a bootstrap</li>
+    <li><b>Little for state tracking to do:</b> TiRex uses 2,048-step contexts and huge pretraining; here it's 12 bars and 7&ndash;14k rows</li>
+    <li><b>One year, one regime:</b> all test days fall in May &ndash; Oct 2026</li>
+    <li><b>Assumed costs and fills:</b> 0.75 points per trade, next-bar entry; a bar touching both +10 and &minus;10 counts as a loss</li>
+    <li><b>Prior exposure:</b> I had seen the LSTM and Transformer results before adding the sLSTM (their settings were frozen earlier)</li>
+  </ul>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="s">
+  <div class="kick">Conclusions</div>
+  <h2>Weak support, and an honest lesson</h2>
+  <div class="cols c64" style="margin-top:12px">
+    <ul class="check">
+      <li><span class="mid"></span><b>Hypothesis weakly supported:</b> sLSTM lowest in both datasets, but not significant</li>
+      <li><span class="ok"></span>sLSTM <b>overfits more slowly</b> and is <b>steadier across seeds</b></li>
+      <li><span class="ok"></span>Recurrent cells beat the Transformer, as TiRex argues</li>
+      <li><span class="no"></span>No model is reliably profitable after costs</li>
+    </ul>
+    <div>
+      <div class="callout">A better cell <b>can't create signal the data don't contain</b>: every network stopped learning after 1&ndash;2 epochs.</div>
+      <p style="font-size:14pt;margin-top:14px"><b>Next:</b> longer inputs (a full session), more seeds + row-level bootstrap, the full xLSTM block, fine-tuning pretrained TiRex, several years of data.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="s">
+  <div class="kick">References &amp; links</div>
+  <h2>Thank you. Questions?</h2>
+  <ul style="margin-top:14px">
+    <li style="font-size:13.5pt">Hochreiter, S. &amp; Schmidhuber, J. (1997). Long short-term memory. <i>Neural Computation</i> 9(8). <a href="https://doi.org/10.1162/neco.1997.9.8.1735">doi.org/10.1162/neco.1997.9.8.1735</a></li>
+    <li style="font-size:13.5pt">Auer, A., Podest, P., Klotz, D., B&ouml;ck, S., Klambauer, G. &amp; Hochreiter, S. (2025). TiRex: Zero-shot forecasting across long and short horizons with enhanced in-context learning. <i>NeurIPS 2025</i>. <a href="https://arxiv.org/abs/2505.23719">arxiv.org/abs/2505.23719</a></li>
+    <li style="font-size:13.5pt">Beck, M. et al. (2024). xLSTM: Extended long short-term memory. <i>NeurIPS 2024</i>. <a href="https://arxiv.org/abs/2405.04517">arxiv.org/abs/2405.04517</a></li>
+    <li style="font-size:13.5pt">Gers, F. A., Schmidhuber, J. &amp; Cummins, F. (2000). Learning to forget: continual prediction with LSTM. <i>Neural Computation</i> 12(10).</li>
+    <li style="font-size:13.5pt">Data: Skylit (<a href="https://skylit.ai">skylit.ai</a>); Yahoo Finance via yfinance.</li>
+  </ul>
+  <div class="card" style="margin-top:16px;font-size:14pt">
+    <b>Code:</b> <a href="https://github.com/parjinder26/csci267-lstm-vs-xlstm">github.com/parjinder26/csci267-lstm-vs-xlstm</a><br>
+    <b>Colab:</b> <a href="https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb">colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/&hellip;/colab_overview.ipynb</a>
+  </div>
+  <p style="font-size:11pt;color:#888;margin-top:12px">Backtest-only research; not trading advice.</p>
+  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>13</span></div>
+</section>
+</body></html>

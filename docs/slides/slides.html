@@ -47,21 +47,59 @@ img { display: block; max-width: 100%; }
 .no::before { content: "\2717"; color: #b23b2b; font-weight: 800; margin-right: 10px; }
 .mid::before { content: "~"; color: #c46a12; font-weight: 800; margin-right: 12px; }
 .pill { display: inline-block; font-size: 11pt; font-weight: 700; padding: 2px 9px; border-radius: 4px; color: #fff; background: #2e7d4f; vertical-align: 3px; }
+
+/* ---- academic theme ---- */
+* { font-variant-numeric: lining-nums; }
+:root { --navy:#13284c; --red:#a6192e; --tint:#f4f6f9; }
+body { color:#1b1b1b; }
+.s { padding: 1.42in 0.75in 0.55in; }
+.bar { position:absolute; top:0; left:0; right:0; height:1.12in; background:var(--navy); border-bottom:6px solid var(--red); padding:0.16in 0.75in 0; }
+.bar-sec { font: 600 12.5pt "Helvetica Neue", Helvetica, Arial, sans-serif; color:#c9d3e3; letter-spacing:.04em; margin-bottom:3px; }
+.bar h2 { font: 700 28pt/1.1 Palatino, "Palatino Linotype", "Book Antiqua", serif !important; color:#fff !important; margin:0 !important; letter-spacing:0 !important; }
+.foot { border-top:1px solid #c9d0da; padding-top:6px; color:#55606e; font-size:10.5pt; bottom:0.2in; }
+.card { background:#fff; border:1px solid #cfd6e0; border-top:4px solid var(--navy); border-radius:2px; }
+.card.orange { background:#fff; border-top-color:var(--red); }
+.card h3 { font-family: Palatino, "Palatino Linotype", "Book Antiqua", serif; }
+.tag { color:var(--navy); } .orange .tag { color:var(--red); }
+.callout { background:var(--tint); color:#1b1b1b; border-left:6px solid var(--red); border-radius:2px; }
+.callout b { color:var(--red); }
+th { border-bottom:2px solid var(--navy); color:#333; }
+tr.hl td { background:#f8e9eb; } tr.base td { background:#e9eef6; }
+.eq { border:1px solid #d6dce5; }
+.title { background:#fff; color:#1b1b1b; padding:0; display:block; }
+.tbar { height:0.32in; background:var(--navy); border-bottom:6px solid var(--red); }
+.tbar.bottom { position:absolute; bottom:0; left:0; right:0; height:0.22in; border-bottom:0; border-top:6px solid var(--red); }
+.tin { padding:0.75in 1in 0; text-align:center; }
+.tcourse { font: 600 13pt "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--red); letter-spacing:.06em; text-transform:uppercase; }
+.title h1 { font: 700 32pt/1.15 Palatino, "Palatino Linotype", "Book Antiqua", serif; color:var(--navy); margin:22px 0 10px; letter-spacing:0; }
+.tsub { font: 400 21pt/1.3 Palatino, "Palatino Linotype", "Book Antiqua", serif; color:#333; }
+.rule { width:2.2in; height:3px; background:var(--red); margin:26px auto 22px; }
+.title .who { font: 700 20pt Palatino, "Palatino Linotype", serif; color:#1b1b1b; }
+.aff { font-size:14pt; color:#444; margin-top:6px; }
+.papers { font-size:14pt; color:#333; margin-top:26px; line-height:1.55; }
+.title .links { font-size:12pt; color:#555; margin-top:20px; }
+.title .links a { color:#1f4f99; }
 </style></head><body>
 
 <!-- 1 -->
 <section class="s title">
-  <div class="kick" style="color:#ffd479">CSCI 267 Deep Learning &middot; Graduate Project</div>
-  <h1>Does a 2025 Upgrade to the LSTM Cell Help?<br>LSTM vs. sLSTM for Intraday S&amp;P 500 Moves</h1>
-  <div class="sub">Hochreiter &amp; Schmidhuber (1997) &nbsp;&rarr;&nbsp; TiRex (Auer et al., NeurIPS 2025)</div>
-  <div class="who"><b>Parjinder Singh</b> &nbsp;&middot;&nbsp; Fall 2026</div>
+  <div class="tbar"></div>
+  <div class="tin">
+  <div class="tcourse">CSCI 267 &middot; Deep Learning &middot; Graduate Project &middot; Fall 2026</div>
+  <h1>Does a 2025 Upgrade to the LSTM Cell Help?</h1>
+  <div class="tsub">LSTM vs. sLSTM (xLSTM / TiRex) for Predicting Intraday S&amp;P 500 Moves</div>
+  <div class="rule"></div>
+  <div class="who">Parjinder Singh</div>
+  <div class="aff">California State University, Fresno</div>
+  <div class="papers"><b>Foundational:</b> Hochreiter &amp; Schmidhuber (1997), <i>Long Short-Term Memory</i><br><b>Recent:</b> Auer et al. (2025), <i>TiRex</i>, NeurIPS 2025</div>
   <div class="links">Code: <a href="https://github.com/parjinder26/csci267-lstm-vs-xlstm">github.com/parjinder26/csci267-lstm-vs-xlstm</a> &nbsp;&middot;&nbsp; Colab: <a href="https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb">notebooks/colab_overview.ipynb</a></div>
+  </div>
+  <div class="tbar bottom"></div>
 </section>
 
 <!-- 2 -->
 <section class="s">
-  <div class="kick">Research question</div>
-  <h2>Can a model call the next 10-point move?</h2>
+  <div class="bar"><div class="bar-sec">1. Research Question</div><h2>Can a model call the next 10-point move?</h2></div>
   <p class="lead">Every 5 minutes during the session, predict one of three outcomes for the next 30 minutes.</p>
   <div class="cols c64">
     <div>
@@ -83,13 +121,12 @@ img { display: block; max-width: 100%; }
       <p style="font-size:14pt;color:#555;margin-top:14px"><b>Log loss</b> = how far the predicted probabilities are from what happened. Lower is better.</p>
     </div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>2</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>2 / 13</span></div>
 </section>
 
 <!-- 3 -->
 <section class="s">
-  <div class="kick">Two papers</div>
-  <h2>From the 1997 LSTM to TiRex (2025)</h2>
+  <div class="bar"><div class="bar-sec">2. Background: Two Papers</div><h2>From the 1997 LSTM to TiRex (2025)</h2></div>
   <div class="cols" style="margin-top:16px">
     <div class="card"><span class="tag">Foundational</span><h3>Long Short-Term Memory (1997)</h3>
       <ul style="font-size:17.5pt"><li style="font-size:17.5pt">A memory cell with gates fixes vanishing gradients in RNNs</li>
@@ -102,13 +139,12 @@ img { display: block; max-width: 100%; }
       <li style="font-size:17.5pt">Argues Transformers "often fall short" on time series</li></ul>
       <div class="cite">Auer, Podest, Klotz, B&ouml;ck, Klambauer &amp; Hochreiter. <a href="https://arxiv.org/abs/2505.23719">arxiv.org/abs/2505.23719</a></div></div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>3</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>3 / 13</span></div>
 </section>
 
 <!-- 4 -->
 <section class="s">
-  <div class="kick">The technical connection</div>
-  <h2>Same memory cell, new gating math</h2>
+  <div class="bar"><div class="bar-sec">3. Technical Connection</div><h2>Same memory cell, new gating math</h2></div>
   <div class="cols" style="margin-top:10px">
     <div class="card"><span class="tag">LSTM (baseline)</span>
       <div class="eq">c<sub>t</sub> = f<sub>t</sub> c<sub>t&minus;1</sub> + i<sub>t</sub> z<sub>t</sub></div>
@@ -122,13 +158,12 @@ img { display: block; max-width: 100%; }
       <p style="font-size:17.5pt;margin:8px 0 0">Exponential input gate lets new information overwrite old; the normalizer <i>n</i> keeps <i>h</i> on a fixed scale.</p></div>
   </div>
   <p style="font-size:14pt;color:#555;margin-top:14px">Equations from Beck et al., xLSTM (NeurIPS 2024). A log-space stabilizer prevents exp() from overflowing without changing <i>h</i>.</p>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>4</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>4 / 13</span></div>
 </section>
 
 <!-- 5 -->
 <section class="s">
-  <div class="kick">Experimental setup</div>
-  <h2>One year of S&amp;P 500 bars, tested forward in time</h2>
+  <div class="bar"><div class="bar-sec">4. Experimental Setup</div><h2>One year of S&amp;P 500 bars, tested forward in time</h2></div>
   <div class="cols c64" style="margin-top:6px">
     <div>
       <ul>
@@ -158,13 +193,12 @@ img { display: block; max-width: 100%; }
       <p style="font-size:15pt;color:#555">Scaler, early stopping and alert threshold use train / validation only. Test days are never used to choose anything.</p>
     </div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267 &middot; Data: Skylit (skylit.ai)</span><span>5</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>5 / 13</span></div>
 </section>
 
 <!-- 6 -->
 <section class="s">
-  <div class="kick">Implementation</div>
-  <h2>What I built, reused and left out</h2>
+  <div class="bar"><div class="bar-sec">5. Implementation</div><h2>What I built, reused and left out</h2></div>
   <div class="cols" style="margin-top:12px">
     <div class="card"><h3>Mine</h3>
       <ul style="font-size:17.5pt">
@@ -181,13 +215,12 @@ img { display: block; max-width: 100%; }
         <li style="font-size:17.5pt"><b>Adapted:</b> 3-class classification instead of forecasting</li>
       </ul></div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>6</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>6 / 13</span></div>
 </section>
 
 <!-- 7 -->
 <section class="s">
-  <div class="kick">Result 1 &middot; prediction quality</div>
-  <h2>sLSTM is lowest, but only barely</h2>
+  <div class="bar"><div class="bar-sec">6. Results: Prediction Quality</div><h2>sLSTM is lowest, but only barely</h2></div>
   <div class="cols c64" style="margin-top:4px">
     <div>
       <table>
@@ -204,13 +237,12 @@ img { display: block; max-width: 100%; }
     </div>
     <div><img src="../report/figs/seeds.png" alt="Per-seed test log loss for LSTM, sLSTM and Transformer."></div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>7</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>7 / 13</span></div>
 </section>
 
 <!-- 8 -->
 <section class="s">
-  <div class="kick">Result 2 &middot; trading after costs</div>
-  <h2>Better probabilities &ne; profit</h2>
+  <div class="bar"><div class="bar-sec">7. Results: Trading After Costs</div><h2>Better probabilities &ne; profit</h2></div>
   <div class="cols c64" style="margin-top:4px">
     <div><img src="../report/figs/points.png" alt="Net points after costs: logistic +103, Transformer -14, sLSTM -83, LSTM -86, boosted trees -351, random -290."></div>
     <div>
@@ -222,25 +254,23 @@ img { display: block; max-width: 100%; }
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>8</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>8 / 13</span></div>
 </section>
 
 <!-- 9 -->
 <section class="s">
-  <div class="kick">Result 3 &middot; why the models are so close</div>
-  <h2>Every network peaks after 1&ndash;2 epochs</h2>
+  <div class="bar"><div class="bar-sec">8. Results: Learning Curves</div><h2>Every network peaks after 1&ndash;2 epochs</h2></div>
   <img src="../report/figs/curves.png" alt="Learning curves: training loss falls but validation loss is lowest at epoch 1 or 2, then rises; the sLSTM rises more slowly than the LSTM." style="width:88%;margin:4px auto 0">
   <div class="cols" style="margin-top:6px;gap:24px">
     <p style="font-size:15pt;margin:0">Training loss keeps falling; validation loss rises after epoch 1&ndash;2. There is <b>very little signal</b>, so early stopping keeps nearly untrained networks.</p>
     <p style="font-size:15pt;margin:0">The sLSTM <b>overfits more slowly</b> (fold 6, epoch 11: 0.907 vs 0.946), which matches its steadier results.</p>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>9</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>9 / 13</span></div>
 </section>
 
 <!-- 10 -->
 <section class="s">
-  <div class="kick">Replication &amp; cost</div>
-  <h2>Same ordering on free data; sLSTM is 1.9&times; slower</h2>
+  <div class="bar"><div class="bar-sec">9. Replication &amp; Compute</div><h2>Same ordering on free data; sLSTM is 1.9&times; slower</h2></div>
   <div class="cols" style="margin-top:12px">
     <div>
       <table>
@@ -263,13 +293,12 @@ img { display: block; max-width: 100%; }
       <p style="font-size:15pt;color:#555;margin-top:8px">The sLSTM's recurrence can't be parallelized over time; a fused kernel would close most of the gap.</p>
     </div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>10</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>10 / 13</span></div>
 </section>
 
 <!-- 11 -->
 <section class="s">
-  <div class="kick">Limitations</div>
-  <h2>What this can and can't show</h2>
+  <div class="bar"><div class="bar-sec">10. Limitations</div><h2>What this can and can't show</h2></div>
   <ul style="margin-top:14px">
     <li><b>Effect size vs noise:</b> a 0.0014 log-loss gap needs more than 5 seeds; per-row predictions weren't saved for a bootstrap</li>
     <li><b>Little for state tracking to do:</b> TiRex uses 2,048-step contexts and huge pretraining; here it's 12 bars and 7&ndash;14k rows</li>
@@ -277,13 +306,12 @@ img { display: block; max-width: 100%; }
     <li><b>Assumed costs and fills:</b> 0.75 points per trade, next-bar entry; a bar touching both +10 and &minus;10 counts as a loss</li>
     <li><b>Prior exposure:</b> I had seen the LSTM and Transformer results before adding the sLSTM (their settings were frozen earlier)</li>
   </ul>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>11</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>11 / 13</span></div>
 </section>
 
 <!-- 12 -->
 <section class="s">
-  <div class="kick">Conclusions</div>
-  <h2>Weak support, and an honest lesson</h2>
+  <div class="bar"><div class="bar-sec">11. Conclusions</div><h2>Weak support, and an honest lesson</h2></div>
   <div class="cols c64" style="margin-top:12px">
     <ul class="check">
       <li><span class="mid"></span><b>Hypothesis weakly supported:</b> sLSTM lowest in both datasets, but not significant</li>
@@ -296,13 +324,12 @@ img { display: block; max-width: 100%; }
       <p style="font-size:14pt;margin-top:14px"><b>Next:</b> longer inputs (a full session), more seeds + row-level bootstrap, the full xLSTM block, fine-tuning pretrained TiRex, several years of data.</p>
     </div>
   </div>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>12</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>12 / 13</span></div>
 </section>
 
 <!-- 13 -->
 <section class="s">
-  <div class="kick">References &amp; links</div>
-  <h2>Thank you. Questions?</h2>
+  <div class="bar"><div class="bar-sec">References</div><h2>Thank you. Questions?</h2></div>
   <ul style="margin-top:14px">
     <li style="font-size:13.5pt">Hochreiter, S. &amp; Schmidhuber, J. (1997). Long short-term memory. <i>Neural Computation</i> 9(8). <a href="https://doi.org/10.1162/neco.1997.9.8.1735">doi.org/10.1162/neco.1997.9.8.1735</a></li>
     <li style="font-size:13.5pt">Auer, A., Podest, P., Klotz, D., B&ouml;ck, S., Klambauer, G. &amp; Hochreiter, S. (2025). TiRex: Zero-shot forecasting across long and short horizons with enhanced in-context learning. <i>NeurIPS 2025</i>. <a href="https://arxiv.org/abs/2505.23719">arxiv.org/abs/2505.23719</a></li>
@@ -315,6 +342,6 @@ img { display: block; max-width: 100%; }
     <b>Colab:</b> <a href="https://colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/blob/main/notebooks/colab_overview.ipynb">colab.research.google.com/github/parjinder26/csci267-lstm-vs-xlstm/&hellip;/colab_overview.ipynb</a>
   </div>
   <p style="font-size:11pt;color:#888;margin-top:12px">Backtest-only research; not trading advice.</p>
-  <div class="foot"><span>Parjinder Singh &middot; CSCI 267</span><span>13</span></div>
+  <div class="foot"><span>P. Singh &middot; CSCI 267 Deep Learning &middot; California State University, Fresno</span><span>13 / 13</span></div>
 </section>
 </body></html>
